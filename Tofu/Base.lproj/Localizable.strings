@@ -13,7 +13,14 @@
 "SearchFieldPlaceholder" = "Search";
 "NextHOTPButtonTitle" = "Next";
 
-// Account Creation
+// Add Account Menu
+
+"AddAccountMenuTitle" = "Add Account";
+"ScanQRCodeMenuTitle" = "Scan QR Code…";
+"ImportQRCodeMenuTitle" = "Import QR Code Image…";
+"AddAccountManuallyMenuTitle" = "Add Manually…";
+
+// Manual Account Creation
 
 "ManualAccountCreationTitle" = "Add Account";
 "DisplaySectionTitle" = "Display";
@@ -26,6 +33,16 @@
 "IsTimeBasedSwitchLabel" = "Time-based";
 "TimePeriodFieldPrompt" = "Time Period";
 "CounterFieldPrompt" = "Counter";
+
+// QR Account Creation
+
+"QRImportSuccessTitle" = "Imported QR Code";
+"QRImportSuccessMessage" = "An account was successfully imported from the given QR code.";
+"QRImportSuccessWithIssuerMessage %@" = "An account from %@ was successfully imported from the given QR code.";
+"QRImportFailedTitle" = "Failed to Import QR Code";
+"QRImportFailedNotAnImageMessage" = "Unable to load the selected image.";
+"QRImportFailedNoQRInImageMessage" = "No QR code was detected in the provided image. Please try importing a different image.";
+"QRImportFailedInvalidQRInImageMessage" = "The QR code detected in the provided image is invalid. Please try a different image.";
 
 // Importing Migration Archives
 

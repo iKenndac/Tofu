@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotosUI
 
 struct UserDefaultsKey {
     static let manualSortOrder: String = "ManualSortOrder"
@@ -43,15 +44,149 @@ struct MainScene: View {
         UserDefaults.standard.set(manualOrder, forKey: UserDefaultsKey.manualSortOrder)
     }
 
+    @State private var showingQRImportSheet: Bool = false
+    @State private var importedQRImage: PhotosPickerItem? = nil
+    @State private var showingManualAccountAddSheet: Bool = false
+    @State private var displayedQRImportError: QRScanningError? = nil
+    @State private var displayedQRImportSuccess: QRScanningSuccess? = nil
+
+    private func displayQRScanner() {
+
+    }
+
+    private func displayQRImport() {
+        showingQRImportSheet = true
+    }
+
+    enum QRScanningSuccess: Hashable, Identifiable {
+        case success
+        case successWithIssuer(String)
+
+        var id: Self { return self }
+
+        var alertMessage: LocalizedStringKey {
+            switch self {
+            case .success: return .qRImportSuccessMessage
+            case .successWithIssuer(let issuer): return .qRImportSuccessWithIssuerMessage(formatValue: issuer)
+            }
+        }
+    }
+
+    enum QRScanningError: Error, Hashable, Identifiable {
+        case imageLoadFailed
+        case noQRInImage
+        case invalidQRInImage
+
+        var id: Self { return self }
+
+        var alertMessage: LocalizedStringKey {
+            switch self {
+            case .imageLoadFailed: return .qRImportFailedNotAnImageMessage
+            case .noQRInImage: return .qRImportFailedNoQRInImageMessage
+            case .invalidQRInImage: return .qRImportFailedInvalidQRInImageMessage
+            }
+        }
+    }
+
+    private func handleImportedImage(_ image: PhotosPickerItem) {
+        Task {
+            do throws (QRScanningError) {
+                let account = try await parseQRImage(image)
+                ingestCreatedAccount(account)
+
+                if let issuer = account.issuer, !issuer.isEmpty {
+                    displayedQRImportSuccess = .successWithIssuer(issuer)
+                } else {
+                    displayedQRImportSuccess = .success
+                }
+            } catch {
+                displayedQRImportError = error
+            }
+            importedQRImage = nil
+        }
+    }
+
+    @concurrent private func parseQRImage(_ image: PhotosPickerItem) async throws (QRScanningError) -> Account {
+
+        guard let data = try? await image.loadTransferable(type: Data.self) else {
+            throw .imageLoadFailed
+        }
+
+        guard let ciImage = CIImage(data: data) else { throw .imageLoadFailed }
+
+        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil,
+                                  options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
+
+        guard let feature = detector?.features(in: ciImage).compactMap({ $0 as? CIQRCodeFeature}).first,
+              let message = feature.messageString else {
+            throw .noQRInImage
+        }
+
+        guard let qrCodeURL = URL(string: message), let account = Account(url: qrCodeURL) else {
+            throw .invalidQRInImage
+        }
+
+        return account
+    }
+
+    private func displayManualAddSheet() {
+        showingManualAccountAddSheet = true
+    }
+
+    private func ingestCreatedAccount(_ account: Account) {
+        // TODO: We need a proper model now.
+        if !keychain.insertAccount(account) {
+            // TODO: Show error
+        }
+    }
+
     var body: some View {
         NavigationStack {
             AccountList(accounts: $accounts)
                 .environmentObject(keychain)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu(.addAccountMenuTitle, systemImage: "plus") {
+                            Button(action: displayQRScanner) {
+                                Label(.scanQRCodeMenuTitle, systemImage: "qrcode.viewfinder")
+                            }
+                            Button(action: displayQRImport) {
+                                Label(.importQRCodeMenuTitle, systemImage: "doc.viewfinder")
+                            }
+                            Divider()
+                            Button(action: displayManualAddSheet) {
+                                Label(.addAccountManuallyMenuTitle, systemImage: "rectangle.and.pencil.and.ellipsis")
+                            }
+                        }
+                    }
+                }
         }
         .onChange(of: accounts) { newValue in
             // This fires when the array changes (i.e., is reordered), but not individual account objects
             // (i.e., it's not a nested observation).
             persistManualSortOrder(of: newValue)
+        }
+        .onChange(of: importedQRImage) { selectedImage in
+            if let importedQRImage {
+                handleImportedImage(importedQRImage)
+            }
+        }
+        .sheet(isPresented: $showingManualAccountAddSheet) {
+            ManualAccountCreationView(newAccountHandler: { account in
+                ingestCreatedAccount(account)
+            })
+        }
+        .photosPicker(isPresented: $showingQRImportSheet, selection: $importedQRImage,
+                      matching: .any(of: [.images, .screenshots]))
+        .alert(item: $displayedQRImportError) { error in
+            Alert(title: Text(.qRImportFailedTitle),
+                  message: Text(error.alertMessage),
+                  dismissButton: .default(Text(.oKButtonTitle), action: { displayedQRImportError = nil }))
+        }
+        .alert(item: $displayedQRImportSuccess) { success in
+            Alert(title: Text(.qRImportSuccessTitle),
+                  message: Text(success.alertMessage),
+                  dismissButton: .default(Text(.oKButtonTitle), action: { displayedQRImportSuccess = nil }))
         }
     }
 }
