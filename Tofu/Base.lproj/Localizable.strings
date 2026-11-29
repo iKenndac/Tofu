@@ -3,6 +3,7 @@
 "ContinueButtonTitle %@" = "Continue %@";
 "DontShowAgainButtonTitle" = "Don't Show Again";
 "CancelButtonTitle" = "Cancel";
+"AddButtonTitle" = "Add";
 
 "CopyMenuItemTitle" = "Copy";
 
@@ -11,6 +12,20 @@
 "AccountsViewTitle" = "Accounts";
 "SearchFieldPlaceholder" = "Search";
 "NextHOTPButtonTitle" = "Next";
+
+// Account Creation
+
+"ManualAccountCreationTitle" = "Add Account";
+"DisplaySectionTitle" = "Display";
+"AccountNameFieldPrompt" = "Account Name";
+"IssuerFieldPrompt" = "Issuer";
+"DetailsSectionTitle" = "Details";
+"SecretFieldPrompt" = "Secret";
+"AlgorithmPickerPrompt" = "Algorithm";
+"IsEightDigitsSwitchLabel" = "Eight Digits";
+"IsTimeBasedSwitchLabel" = "Time-based";
+"TimePeriodFieldPrompt" = "Time Period";
+"CounterFieldPrompt" = "Counter";
 
 // Importing Migration Archives
 

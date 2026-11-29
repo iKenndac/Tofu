@@ -34,6 +34,7 @@
 		25CF8B6C1C57946B00665FFE /* AlgorithmsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25CF8B6B1C57946B00665FFE /* AlgorithmsViewController.swift */; };
 		501A8DCA30B34AE1006859F0 /* SUIAccountCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */; };
 		501A8E4330B359D6006859F0 /* Account+ImageDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */; };
+		506C3D6830BCA20D00EB8EAA /* ManualAccountCreationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */; };
 		5072905430B386F1001B27CC /* MainScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5072905230B386E7001B27CC /* MainScene.swift */; };
 		5098665430A26E28006561AC /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5098665330A26E25006561AC /* SceneDelegate.swift */; };
 		50C456A12B2325A0009C83C6 /* ExternalDataInterop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C456A02B2325A0009C83C6 /* ExternalDataInterop.swift */; };
@@ -98,6 +99,7 @@
 		25CF8B6B1C57946B00665FFE /* AlgorithmsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlgorithmsViewController.swift; sourceTree = "<group>"; };
 		501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SUIAccountCell.swift; sourceTree = "<group>"; };
 		501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+ImageDatabase.swift"; sourceTree = "<group>"; };
+		506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualAccountCreationView.swift; sourceTree = "<group>"; };
 		5072905230B386E7001B27CC /* MainScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScene.swift; sourceTree = "<group>"; };
 		5098665330A26E25006561AC /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		50C456992B232054009C83C6 /* Tofu.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Tofu.xcconfig; path = Tofu/Tofu.xcconfig; sourceTree = "<group>"; };
@@ -204,6 +206,7 @@
 			children = (
 				5072905230B386E7001B27CC /* MainScene.swift */,
 				501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */,
+				506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */,
 			);
 			path = SwiftUI;
 			sourceTree = "<group>";
@@ -459,6 +462,7 @@
 				25A81D5B1C5F656A008E51B9 /* CircularProgressView.swift in Sources */,
 				2506E6E31C6F83AE00E694D3 /* Password.swift in Sources */,
 				50D6A22430A3609E00FC19C3 /* URL.swift in Sources */,
+				506C3D6830BCA20D00EB8EAA /* ManualAccountCreationView.swift in Sources */,
 				50D6A1FF30A3566000FC19C3 /* FlowCoordinator.swift in Sources */,
 				25A81D571C5DFC5C008E51B9 /* ScanningViewController.swift in Sources */,
 				25CF8B6C1C57946B00665FFE /* AlgorithmsViewController.swift in Sources */,
