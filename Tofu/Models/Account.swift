@@ -12,8 +12,11 @@ import Foundation
     var password = Password()
     let uniqueId: UUID
 
+    private(set) var uuidIsPeristed: Bool
+
     override init() {
         uniqueId = UUID()
+        uuidIsPeristed = false
     }
 
     init?(url: URL, uniqueIdOverride: UUID? = nil) {
@@ -29,6 +32,7 @@ import Foundation
         name = labelComponents.last?.trimmingCharacters(in: CharacterSet.whitespaces)
         issuer = labelComponents.count > 1 ? labelComponents.first : nil
         uniqueId = (uniqueIdOverride ?? UUID())
+        uuidIsPeristed = false
         password.timeBased = host == "totp"
         for queryItem in queryItems {
             switch queryItem.name {
@@ -74,8 +78,14 @@ import Foundation
 
         name = coder.decodeObject(of: NSString.self, forKey: "name") as? String
         issuer = coder.decodeObject(of: NSString.self, forKey: "issuer") as? String
-        uniqueId = (coder.decodeObject(of: NSUUID.self, forKey: "uuid") as? UUID) ?? UUID()
-        // ^ Added in Tofu 2.1, transparent addition is fine.
+        if let existingUUID = coder.decodeObject(of: NSUUID.self, forKey: "uuid") as? UUID {
+            uniqueId = existingUUID
+            uuidIsPeristed = true
+        } else {
+            uniqueId = UUID()
+            uuidIsPeristed = false
+            // ^ Added in Tofu 2.1, transparent addition is fine.
+        }
     }
 
     func encode(with coder: NSCoder) {
@@ -88,6 +98,10 @@ import Foundation
         coder.encode(name, forKey: "name")
         coder.encode(issuer, forKey: "issuer")
         coder.encode(uniqueId, forKey: "uuid")
+    }
+
+    func noteWasPersisted() {
+        uuidIsPeristed = true
     }
 
     override func isEqual(_ object: Any?) -> Bool {
