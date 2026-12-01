@@ -104,7 +104,7 @@ struct SUIAccountCell: View {
                     .stroke(.tertiary, lineWidth: 0.5) })
             }
 
-            VStack(alignment: .leading, spacing: 0.0) {
+            VStack(alignment: .leading, spacing: -2.0) {
                 Text(currentCode, format: .otp)
                     .font(.largeTitle.monospacedDigit())
                     .lineLimit(1, reservesSpace: true)
@@ -115,7 +115,9 @@ struct SUIAccountCell: View {
                     .bold()
                     .lineLimit(1, reservesSpace: true)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 4.0)
+            // ^ Aligns against the extra vertical spacing the large font size of the number gives.
 
             if account.password.timeBased {
                 SUICircularProgressView(progress: $currentProgress, isCritical: $progressIsCritical)
