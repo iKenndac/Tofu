@@ -39,15 +39,18 @@ struct SUIAccountCell: View {
 
     private let account: Account
     private let commitAccountChange: (Account) -> Void
+    private let displayAccountInfo: (Account) -> Void
 
     @State private var lastUpdatedDate: Date
     @State private var currentCode: String
     @State private var currentProgress: Double
     @State private var progressIsCritical: Bool
+    @State private var didRecentlyCopy: Bool = false
 
-    init(account: Account, commitAccountChange: @escaping (Account) -> Void) {
+    init(account: Account, commitAccountChange: @escaping (Account) -> Void, displayAccountInfo: @escaping (Account) -> Void) {
         self.account = account
         self.commitAccountChange = commitAccountChange
+        self.displayAccountInfo = displayAccountInfo
         let now = Date()
         self.lastUpdatedDate = now
         self.currentCode = account.password.valueForDate(now)
@@ -81,6 +84,23 @@ struct SUIAccountCell: View {
         commitAccountChange(account)
     }
 
+    private func copyCode() {
+        UIPasteboard.general.string = account.password.valueForDate(.now)
+    }
+
+    private func copyCodeWithDisplay() {
+        copyCode()
+        didRecentlyCopy = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1))
+            didRecentlyCopy = false
+        }
+    }
+
+    private func signalDisplayAccountInfo() {
+        displayAccountInfo(account)
+    }
+
     var body: some View {
         HStack(alignment: .center, spacing: 10.0) {
             if let image = account.issuerImage {
@@ -104,20 +124,30 @@ struct SUIAccountCell: View {
                     .stroke(.tertiary, lineWidth: 0.5) })
             }
 
-            VStack(alignment: .leading, spacing: -2.0) {
-                Text(currentCode, format: .otp)
-                    .font(.largeTitle.monospacedDigit())
-                    .lineLimit(1, reservesSpace: true)
-                    .minimumScaleFactor(0.25)
+            Button(action: copyCodeWithDisplay) {
+                VStack(alignment: .leading, spacing: -2.0) {
+                    if didRecentlyCopy {
+                        Text(.didRecentlyCopyTitle)
+                            .font(.largeTitle.monospacedDigit())
+                            .lineLimit(1, reservesSpace: true)
+                            .minimumScaleFactor(0.25)
+                    } else {
+                        Text(currentCode, format: .otp)
+                            .font(.largeTitle.monospacedDigit())
+                            .lineLimit(1, reservesSpace: true)
+                            .minimumScaleFactor(0.25)
+                    }
 
-                Text(verbatim: accountLabelText)
-                    .font(.subheadline)
-                    .bold()
-                    .lineLimit(1, reservesSpace: true)
+                    Text(verbatim: accountLabelText)
+                        .font(.subheadline)
+                        .bold()
+                        .lineLimit(1, reservesSpace: true)
+                }
+                .padding(.bottom, 4.0)
+                // ^ Aligns against the extra vertical spacing the large font size of the number gives.
             }
+            .tint(.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 4.0)
-            // ^ Aligns against the extra vertical spacing the large font size of the number gives.
 
             if account.password.timeBased {
                 SUICircularProgressView(progress: $currentProgress, isCritical: $progressIsCritical)
@@ -135,6 +165,14 @@ struct SUIAccountCell: View {
             lastUpdatedDate = $0
             updateCellContent()
         })
+        .contextMenu {
+            Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: copyCode)
+            if !account.password.timeBased {
+                Button(.nextHOTPMenuTitle, systemImage: "forward.end.circle", action: incrementHOTP)
+            }
+            Divider()
+            Button(.moreInfoMenuTitle, systemImage: "info.circle", action: signalDisplayAccountInfo)
+        }
     }
 
 }
@@ -185,10 +223,10 @@ fileprivate struct SUICircularProgressView: View {
     }
 
     List {
-        SUIAccountCell(account: totpAccount, commitAccountChange: commit)
-        SUIAccountCell(account: totpAccount, commitAccountChange: commit)
-        SUIAccountCell(account: totpAccount, commitAccountChange: commit)
-        SUIAccountCell(account: hotpAccount, commitAccountChange: commit)
+       SUIAccountCell(account: totpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
+       SUIAccountCell(account: totpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
+       SUIAccountCell(account: totpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
+       SUIAccountCell(account: hotpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
     }
     .listStyle(.insetGrouped)
 }

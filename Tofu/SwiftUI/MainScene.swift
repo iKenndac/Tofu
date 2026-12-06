@@ -143,11 +143,16 @@ struct AccountList: View {
         }
     }
 
+    private func handleRequestForAccountInfoDisplay(_ account: Account) {
+        // TODO: Implement this
+    }
+
     var body: some View {
         List {
             if !isSearching {
                 ForEach(model.accounts, content: { account in
-                    SUIAccountCell(account: account, commitAccountChange: handleAccountChanged)
+                    SUIAccountCell(account: account, commitAccountChange: handleAccountChanged,
+                                   displayAccountInfo: handleRequestForAccountInfoDisplay)
                         .id(account.uniqueId)
                 })
                 .onMove { sourceIndexes, destinationIndex in
@@ -155,7 +160,8 @@ struct AccountList: View {
                 }
             } else {
                 ForEach(filteredAccounts, content: { account in
-                    SUIAccountCell(account: account, commitAccountChange: handleAccountChanged)
+                    SUIAccountCell(account: account, commitAccountChange: handleAccountChanged,
+                                   displayAccountInfo: handleRequestForAccountInfoDisplay)
                         .id(account.uniqueId)
                 })
             }

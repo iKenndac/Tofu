@@ -12,6 +12,10 @@
 "AccountsViewTitle" = "Accounts";
 "SearchFieldPlaceholder" = "Search";
 "NextHOTPButtonTitle" = "Next";
+"NextHOTPMenuTitle" = "Next Code";
+"CopyCodeMenuTitle" = "Copy Code";
+"MoreInfoMenuTitle" = "More Information…";
+"DidRecentlyCopyTitle" = "Copied!";
 
 // Add Account Menu
 
