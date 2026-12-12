@@ -64,8 +64,9 @@ struct AccountList: View {
     }
 
     var body: some View {
+        let sourceAccounts = isSearching ? filteredAccounts : model.accounts
         List(selection: $selectedAccount) {
-            ForEach(isSearching ? filteredAccounts : model.accounts, content: { account in
+            ForEach(sourceAccounts, content: { account in
                 SUIAccountCell(account: account, commitAccountChange: handleAccountChanged)
                     .id(account.uniqueId)
                     .onCondition(!isSearching) {
@@ -86,6 +87,23 @@ struct AccountList: View {
                 }
             }
         }
+        .onCondition(isSearching && sourceAccounts.isEmpty) {
+            $0.overlay(alignment: .center) {
+                ZStack {
+                    // When empty, the list goes completely white, which isn't very nice.
+                    Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                    Text(.noSearchResultsMessage)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 40.0)
+                }
+            }
+        }
+        .onCondition(!isSearching && sourceAccounts.isEmpty) {
+            $0.overlay(alignment: .center) {
+                WelcomeView()
+            }
+        }
         .contextMenu(forSelectionType: Account.ID.self, menu: { items in
             let accounts = Set(model.accounts.filter({ items.contains($0.uniqueId) }))
             Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: { copyCodeFromMenu(accounts) })
@@ -102,7 +120,7 @@ struct AccountList: View {
             selectedAccount = nil
         })
         .inClosure { view in
-            if #available(iOS 17.0, *) {
+            if #available(iOS 17.0, *), !model.accounts.isEmpty {
                 view.searchable(text: $searchText, isPresented: $isSearching, placement: .toolbar,
                                 prompt: Text(.searchFieldPlaceholder))
             } else {
@@ -140,7 +158,65 @@ struct AccountList: View {
             updateFilteredResults(searching: model.accounts, for: searchText)
         }
         .toolbar {
-            EditButton()
+            if !model.accounts.isEmpty {
+                EditButton()
+            }
+        }
+    }
+}
+
+struct WelcomeView: View {
+
+    var body: some View {
+        ZStack {
+            // When empty, the list goes completely white, which isn't very nice.
+            Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 0.0) {
+                    VStack(alignment: .center, spacing: 16.0) {
+                        Image(.appIconPreview)
+                            .resizable()
+                            .aspectRatio(1.0, contentMode: .fit)
+                            .frame(width: 80.0)
+                            .clipShape(.rect(cornerRadius: 80.0 / 4.5, style: .continuous))
+                            .overlay(content: { RoundedRectangle(cornerRadius: 80.0 / 4.5)
+                                .stroke(.quaternary, lineWidth: 0.5) })
+
+                        Text(.welcomeToTofuTitle)
+                            .font(.title.bold())
+                        Text(.welcomeToTofuMessage(imageValue: Image(systemName: "plus")))
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(30.0)
+                    .background {
+                        RoundedRectangle(cornerRadius: 20.0, style: .continuous)
+                            .fill(.background)
+                    }
+
+                    // Being technically centred makes the box look *far* too low, so shove it up a bit.
+                    Spacer(minLength: 100.0)
+                        .frame(height: 100.0)
+                }
+
+                VStack(spacing: 0.0) {
+                    VStack(alignment: .center, spacing: 16.0) {
+                        Text(.welcomeToTofuTitle)
+                            .font(.title.bold())
+                        Text(.welcomeToTofuMessage(imageValue: Image(systemName: "plus")))
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(30.0)
+                    .background {
+                        RoundedRectangle(cornerRadius: 20.0, style: .continuous)
+                            .fill(.background)
+                    }
+
+                    // Being technically centred makes the box look *far* too low, so shove it up a bit.
+                    Spacer(minLength: 40.0)
+                        .frame(height: 40.0)
+                }
+            }
+            .padding(.horizontal, 20.0)
         }
     }
 }

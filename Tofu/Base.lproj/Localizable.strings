@@ -10,8 +10,12 @@
 
 // Accounts
 
+"WelcomeToTofuTitle" = "Welcome to Tofu!";
+"WelcomeToTofuMessage %@" = "Tofu is an easy-to-use, open-source two-factor authentication app designed specifically for Apple platforms.\n\nGet started by adding an account using the %@ button above.";
+
 "AccountsViewTitle" = "Accounts";
 "SearchFieldPlaceholder" = "Search";
+"NoSearchResultsMessage" = "No accounts match the entered search term.";
 "NextHOTPButtonTitle" = "Next";
 "NextHOTPMenuTitle" = "Next Code";
 "CopyCodeMenuTitle" = "Copy Code";
