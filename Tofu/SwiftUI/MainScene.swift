@@ -190,7 +190,7 @@ struct AccountList: View {
                 SUIAccountCell(account: account, commitAccountChange: handleAccountChanged)
                     .id(account.uniqueId)
             })
-            .onCondition(isSearching) {
+            .onCondition(!isSearching) {
                 $0.onMove { sourceIndexes, destinationIndex in
                     model.handleManualSortOrderMove(fromOffsets: sourceIndexes, toOffset: destinationIndex)
                 }
@@ -226,6 +226,14 @@ struct AccountList: View {
         }
         .onChange(of: model.accounts) { newAccounts in
             updateFilteredResults(searching: newAccounts, for: searchText)
+        }
+        .onChange(of: selectedAccount) { newValue in
+            // The editMode environment value doesn't work here, but this only fires when in edit mode anyway.
+            if let newValue {
+                let accounts = Set(model.accounts.filter({ $0.uniqueId == newValue }))
+                displayAccountInfoFromMenu(accounts)
+                selectedAccount = nil
+            }
         }
         .onAppear {
             updateFilteredResults(searching: model.accounts, for: searchText)
