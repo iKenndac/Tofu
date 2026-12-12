@@ -16,6 +16,7 @@ struct AccountList: View {
     @State private var filteredAccounts: [Account] = []
     @State private var selectedAccount: Account.ID? = nil
     @State private var pendingAccountForDeletion: Account? = nil
+    @State private var showCodeCopiedOverlay: Bool = false
 
     init(displayAccountEditor: @escaping (Account) -> Void) {
         self.displayAccountEditor = displayAccountEditor
@@ -43,9 +44,24 @@ struct AccountList: View {
         displayAccountEditor(account)
     }
 
-    private func copyCodeFromMenu(_ items: Set<Account>) {
+    @State var dismissDidCopyOverlayTask: Task<Void, Never>? = nil
+
+    private func copyCodeFromMenu(_ items: Set<Account>, playHaptic: Bool) {
         guard let account = items.first else { return }
         UIPasteboard.general.string = account.password.valueForDate(.now)
+
+        if playHaptic {
+            withAnimation(.snappy(duration: 0.2, extraBounce: 0.5)) { showCodeCopiedOverlay = true }
+            let haptic = UIImpactFeedbackGenerator(style: .medium)
+            haptic.prepare()
+            haptic.impactOccurred()
+            dismissDidCopyOverlayTask?.cancel()
+            dismissDidCopyOverlayTask = Task {
+                try? await Task.sleep(for: .milliseconds(1500))
+                guard !Task.isCancelled else { return }
+                withAnimation { showCodeCopiedOverlay = false }
+            }
+        }
     }
 
     private func incrementHOTPFromMenu(_ items: Set<Account>) {
@@ -106,7 +122,7 @@ struct AccountList: View {
         }
         .contextMenu(forSelectionType: Account.ID.self, menu: { items in
             let accounts = Set(model.accounts.filter({ items.contains($0.uniqueId) }))
-            Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: { copyCodeFromMenu(accounts) })
+            Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: { copyCodeFromMenu(accounts, playHaptic: false) })
             if accounts.contains(where: { !$0.password.timeBased }) {
                 Button(.nextHOTPMenuTitle, systemImage: "forward.end.circle", action: { incrementHOTPFromMenu(accounts) })
             }
@@ -114,9 +130,8 @@ struct AccountList: View {
             Button(.moreInfoMenuTitle, systemImage: "info.circle", action: { displayAccountInfoFromMenu(accounts) })
 
         }, primaryAction: { items in
-            // TODO: We want some visual indication that this happened.
             let accounts = Set(model.accounts.filter({ items.contains($0.uniqueId) }))
-            copyCodeFromMenu(accounts)
+            copyCodeFromMenu(accounts, playHaptic: true)
             selectedAccount = nil
         })
         .inClosure { view in
@@ -162,7 +177,30 @@ struct AccountList: View {
                 EditButton()
             }
         }
+        .overlay(alignment: .bottom) {
+            if showCodeCopiedOverlay {
+                Text(.didRecentlyCopyTitle)
+                    .padding(.horizontal, 20.0)
+                    .padding(.vertical, 10.0)
+                    .inClosure {
+                        if #available(anyAppleOS 26.0, *) {
+                            $0.glassEffect(.regular)
+                        } else {
+                            $0.background {
+                                RoundedRectangle(cornerRadius: 200.0, style: .continuous)
+                                    .fill(.regularMaterial)
+                            }
+                        }
+                    }
+                    .transition(.asymmetric(insertion: .push(from: .bottom), removal: .push(from: .top)))
+            }
+        }
     }
+}
+
+#Preview {
+    AccountList(displayAccountEditor: { _ in })
+        .environmentObject(AppModel.shared)
 }
 
 struct WelcomeView: View {
