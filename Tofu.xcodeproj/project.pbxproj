@@ -33,6 +33,9 @@
 		25A81D5B1C5F656A008E51B9 /* CircularProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A81D5A1C5F656A008E51B9 /* CircularProgressView.swift */; };
 		25CF8B6C1C57946B00665FFE /* AlgorithmsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25CF8B6B1C57946B00665FFE /* AlgorithmsViewController.swift */; };
 		500A581F30CDA09B006B28B6 /* AccountEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A581D30CDA097006B28B6 /* AccountEditorView.swift */; };
+		500A586D30CDABAF006B28B6 /* CameraQRScanningViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A586C30CDABAF006B28B6 /* CameraQRScanningViewController.swift */; };
+		500A587B30CDAD0D006B28B6 /* beep.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 500A587A30CDAD0D006B28B6 /* beep.mp3 */; };
+		500A589A30CDB08B006B28B6 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A589830CDB088006B28B6 /* QRScannerView.swift */; };
 		501A8DCA30B34AE1006859F0 /* SUIAccountCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */; };
 		501A8E4330B359D6006859F0 /* Account+ImageDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */; };
 		506C3D6830BCA20D00EB8EAA /* ManualAccountCreationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */; };
@@ -101,6 +104,9 @@
 		25A81D5A1C5F656A008E51B9 /* CircularProgressView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CircularProgressView.swift; sourceTree = "<group>"; };
 		25CF8B6B1C57946B00665FFE /* AlgorithmsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlgorithmsViewController.swift; sourceTree = "<group>"; };
 		500A581D30CDA097006B28B6 /* AccountEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountEditorView.swift; sourceTree = "<group>"; };
+		500A586C30CDABAF006B28B6 /* CameraQRScanningViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraQRScanningViewController.swift; sourceTree = "<group>"; };
+		500A587A30CDAD0D006B28B6 /* beep.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = beep.mp3; sourceTree = "<group>"; };
+		500A589830CDB088006B28B6 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
 		501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SUIAccountCell.swift; sourceTree = "<group>"; };
 		501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+ImageDatabase.swift"; sourceTree = "<group>"; };
 		506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualAccountCreationView.swift; sourceTree = "<group>"; };
@@ -170,6 +176,7 @@
 			isa = PBXGroup;
 			children = (
 				501A8DC530B34ACC006859F0 /* SwiftUI */,
+				500A586830CDABA9006B28B6 /* UIKit */,
 				50C4569B2B2324E2009C83C6 /* Extensions */,
 				50C4569C2B2324F3009C83C6 /* Protocols */,
 				50C4569D2B232507009C83C6 /* Models */,
@@ -181,6 +188,7 @@
 				25A81D111C500E9C008E51B9 /* Main.storyboard */,
 				25A81D161C500E9C008E51B9 /* LaunchScreen.storyboard */,
 				25A81D141C500E9C008E51B9 /* Assets.xcassets */,
+				500A587A30CDAD0D006B28B6 /* beep.mp3 */,
 				25A81D191C500E9C008E51B9 /* Info.plist */,
 				50D6A20430A35E9000FC19C3 /* Localizable.strings */,
 			);
@@ -207,9 +215,18 @@
 			path = TofuUITests;
 			sourceTree = "<group>";
 		};
+		500A586830CDABA9006B28B6 /* UIKit */ = {
+			isa = PBXGroup;
+			children = (
+				500A586C30CDABAF006B28B6 /* CameraQRScanningViewController.swift */,
+			);
+			path = UIKit;
+			sourceTree = "<group>";
+		};
 		501A8DC530B34ACC006859F0 /* SwiftUI */ = {
 			isa = PBXGroup;
 			children = (
+				500A589830CDB088006B28B6 /* QRScannerView.swift */,
 				5072905230B386E7001B27CC /* MainScene.swift */,
 				501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */,
 				506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */,
@@ -402,6 +419,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				25A81D181C500E9C008E51B9 /* LaunchScreen.storyboard in Resources */,
+				500A587B30CDAD0D006B28B6 /* beep.mp3 in Resources */,
 				50D6A20530A35E9000FC19C3 /* Localizable.strings in Resources */,
 				25A81D151C500E9C008E51B9 /* Assets.xcassets in Resources */,
 				25A81D131C500E9C008E51B9 /* Main.storyboard in Resources */,
@@ -458,6 +476,7 @@
 				500A581F30CDA09B006B28B6 /* AccountEditorView.swift in Sources */,
 				5072905430B386F1001B27CC /* MainScene.swift in Sources */,
 				EB61B64D25D2BE15000B1735 /* UIViewController.swift in Sources */,
+				500A586D30CDABAF006B28B6 /* CameraQRScanningViewController.swift in Sources */,
 				251A79871C7A68BC00E2747E /* AccountSearchResultsViewController.swift in Sources */,
 				501A8DCA30B34AE1006859F0 /* SUIAccountCell.swift in Sources */,
 				25A81D0E1C500E9C008E51B9 /* AppDelegate.swift in Sources */,
@@ -478,6 +497,7 @@
 				25A81D571C5DFC5C008E51B9 /* ScanningViewController.swift in Sources */,
 				25CF8B6C1C57946B00665FFE /* AlgorithmsViewController.swift in Sources */,
 				25A81D3C1C502755008E51B9 /* Keychain.swift in Sources */,
+				500A589A30CDB08B006B28B6 /* QRScannerView.swift in Sources */,
 				250CB0111C81BF0B00D48AC9 /* AccountsTableViewUpdater.swift in Sources */,
 				259FAC501C765BB00013B4F7 /* AccountCreationDelegate.swift in Sources */,
 				50D6A23B30A3617600FC19C3 /* ButtonStyles.swift in Sources */,

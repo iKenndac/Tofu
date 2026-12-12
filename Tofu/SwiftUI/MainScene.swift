@@ -16,6 +16,7 @@ struct MainScene: View {
 
     @StateObject private var model: AppModel = .shared
 
+    @State private var showingQRScanningSheet: Bool = false
     @State private var showingQRImportSheet: Bool = false
     @State private var importedQRImage: PhotosPickerItem? = nil
     @State private var showingManualAccountAddSheet: Bool = false
@@ -24,7 +25,15 @@ struct MainScene: View {
     @State private var displayedQRImportSuccess: QRCodeScanning.Success? = nil
 
     private func displayQRScanner() {
-
+        if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                guard granted else { return }
+                DispatchQueue.main.async { showingQRScanningSheet = true }
+            }
+        } else {
+            // If the status is denied etc, we'll let the sheet explain that.
+            showingQRScanningSheet = true
+        }
     }
 
     private func displayQRImport() {
@@ -101,6 +110,9 @@ struct MainScene: View {
                 ingestCreatedAccount(account)
             })
         }
+        .sheet(isPresented: $showingQRScanningSheet, content: {
+            QRScannerView(accountScannedHandler: { ingestCreatedAccount($0) })
+        })
         .photosPicker(isPresented: $showingQRImportSheet, selection: $importedQRImage,
                       matching: .any(of: [.images, .screenshots]))
         .alert(item: $displayedQRImportError) { error in

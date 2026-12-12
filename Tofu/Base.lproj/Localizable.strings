@@ -54,6 +54,12 @@
 "QRImportFailedNotAnImageMessage" = "Unable to load the selected image.";
 "QRImportFailedNoQRInImageMessage" = "No QR code was detected in the provided image. Please try importing a different image.";
 "QRImportFailedInvalidQRInImageMessage" = "The QR code detected in the provided image is invalid. Please try a different image.";
+"QRScanTitle" = "Scan QR Code";
+"QRScanMessage" = "Scan a QR code from an OTP issuer to add it to Tofu.";
+"QRScanFailedTitle" = "Invalid QR Code";
+"QRScanFailedMessage" = "The scanned QR code is invalid. Please try a different QR code.";
+"QRScanCameraFailedMessage" = "Unable to access camera.\n\nDoes Tofu have permission to use your device's camera?";
+
 
 // Importing Migration Archives
 
