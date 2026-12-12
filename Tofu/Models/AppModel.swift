@@ -77,6 +77,15 @@ enum ModelError: Error {
         // TODO: ^ This is pretty awkward - we should update `Account` to be Observable etc.
     }
 
+    // MARK: - Deletion
+
+    func deleteAccount(_ account: Account) throws(ModelError) {
+        guard let accountIndex = accounts.firstIndex(of: account) else { throw .keychainWriteFailure }
+        if !keychain.deleteAccount(account) { throw .keychainWriteFailure }
+        accounts.remove(at: accountIndex)
+        persistManualSortOrder(of: accounts)
+    }
+
     // MARK: - Sorting
 
     func handleManualSortOrderMove(fromOffsets source: IndexSet, toOffset destination: Int) {

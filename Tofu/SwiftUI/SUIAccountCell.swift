@@ -37,7 +37,7 @@ fileprivate extension FormatStyle where Self == OTPCodeFormat {
     }
 }
 
-fileprivate extension Account {
+extension Account {
     var userFacingIssuerAndNameLabel: String {
         let effectiveIssuer: String = issuer ?? ""
         let effectiveName: String = name ?? ""

@@ -4,6 +4,7 @@
 "DontShowAgainButtonTitle" = "Don't Show Again";
 "CancelButtonTitle" = "Cancel";
 "AddButtonTitle" = "Add";
+"DeleteButtonTitle" = "Delete";
 
 "CopyMenuItemTitle" = "Copy";
 
@@ -16,6 +17,10 @@
 "CopyCodeMenuTitle" = "Copy Code";
 "MoreInfoMenuTitle" = "More Information…";
 "DidRecentlyCopyTitle" = "Copied!";
+"DeleteAccountConfirmationTitle" = "Deleting this account will not turn off two-factor authentication!";
+"DeleteAccountConfirmationMessage" = "Please make sure two-factor authentication is turned off in the issuer's settings before deleting this account to prevent being locked out.";
+"DeleteAccountConfirmationMessageWithInfo %@" = "Please make sure two-factor authentication is turned off in the issuer's settings before deleting this account — %@ — to prevent being locked out.";
+"DeleteAccountConfirmationButtonTitle" = "Delete Account";
 
 // Add Account Menu
 

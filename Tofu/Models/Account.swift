@@ -106,7 +106,7 @@ import Foundation
 
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? Account else { return false }
-        return name == other.name && issuer == other.issuer && password == other.password
+        return name == other.name && issuer == other.issuer && password == other.password && uniqueId == other.uniqueId
     }
 
     override var hash: Int { 
