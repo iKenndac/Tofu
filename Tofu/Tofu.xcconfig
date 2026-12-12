@@ -2,3 +2,9 @@
 // https://help.apple.com/xcode/#/dev745c5c974
 
 MARKETING_VERSION = 2.0
+
+// TODO:
+// - URL handling, opening migration files
+// - Test on Duo
+// - Test glass effect "Copied!" overlay on older OSes
+// - Look through old UI code to make sure we didn't miss anything, then delete it
