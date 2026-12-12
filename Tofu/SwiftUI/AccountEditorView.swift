@@ -68,6 +68,7 @@ struct AccountEditorView: View {
                 }
             }
         }
+        .interactiveDismissDisabled()
     }
 }
 

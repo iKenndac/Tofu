@@ -142,6 +142,7 @@ struct ManualAccountCreationView: View {
                 }
             }
         }
+        .interactiveDismissDisabled()
     }
 }
 
