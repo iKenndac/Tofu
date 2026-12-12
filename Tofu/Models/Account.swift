@@ -1,14 +1,14 @@
 import Foundation
 
-@objc(Account) class Account: NSObject, NSSecureCoding {
+@objc(Account) class Account: NSObject, NSSecureCoding, ObservableObject {
     static var supportsSecureCoding: Bool { return true }
 
     /// This is a "pointer" to the account in the Keychain, and is set upon encode to/decode from such. It's not
     /// included in serialisation or equality checks, since it's not required for exporting to/importing from from
     /// elsewhere, and isn't useful for duplicate checking etc.
     var persistentRef: Data?
-    var name: String?
-    var issuer: String?
+    @Published var name: String?
+    @Published var issuer: String?
     var password = Password()
     let uniqueId: UUID
 

@@ -1,0 +1,83 @@
+import Foundation
+import SwiftUI
+
+struct AccountEditorView: View {
+
+    private let accountChangedHandler: @MainActor (Account) -> Void
+
+    init(account: Account, changedHandler: @escaping @MainActor (Account) -> Void) {
+        self.account = account
+        self.accountChangedHandler = changedHandler
+        _name = .init(initialValue: account.name ?? "")
+        _issuer = .init(initialValue: account.issuer ?? "")
+    }
+
+    @State private var account: Account
+    @State private var name: String
+    @State private var issuer: String
+
+    @Environment(\.dismiss) private var dismissAction
+
+    private func dismiss() {
+        dismissAction()
+    }
+
+    private func confirm() {
+        account.issuer = issuer.isEmpty ? nil : issuer
+        account.name = name.isEmpty ? nil : name
+        accountChangedHandler(account)
+        dismiss()
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(.displaySectionTitle) {
+                    TextField(.accountNameFieldPrompt, text: $name, prompt: Text(.accountNameFieldPrompt))
+                    TextField(.issuerFieldPrompt, text: $issuer, prompt: Text(.issuerFieldPrompt))
+                }
+
+                Section(.detailsSectionTitle) {
+                    Text(.algorithmPickerPrompt)
+                        .badge(account.password.algorithm.name)
+
+                    Text(.accountTypeTitle)
+                        .badge(account.password.timeBased ? .accountTypeTOTPLabel : .accountTypeHOTPLabel)
+
+                    if account.password.timeBased {
+                        Text(.timePeriodFieldPrompt)
+                            .badge(account.password.period)
+                    } else {
+                        Text(.counterFieldPrompt)
+                            .badge(account.password.counter)
+                    }
+                }
+            }
+            .navigationTitle(.accountEditorTitle)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .cancel, action: dismiss, label: {
+                        Label(.cancelButtonTitle, systemImage: "xmark")
+                    })
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: confirm, label: {
+                        Label(.addButtonTitle, systemImage: "checkmark")
+                    })
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    let totpAccount = Account(url: URL(
+        string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
+
+    let commit: (Account) -> Void = {
+        print("Committing account \($0.issuer ?? "?") with counter \($0.password.counter)")
+    }
+
+    AccountEditorView(account: totpAccount, changedHandler: commit)
+}

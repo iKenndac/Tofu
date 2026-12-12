@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Combine
 
-fileprivate class AccountCellUpdateSignal {
+class AccountCellUpdateSignal {
     static let shared = AccountCellUpdateSignal()
     static let interval: TimeInterval = 0.5
 
@@ -12,6 +12,10 @@ fileprivate class AccountCellUpdateSignal {
             .autoconnect()
             .sink(receiveValue: { _ in self.publisher.send(Date()) })
             .store(in: &cancellables)
+    }
+
+    func sendManualSignal() {
+        publisher.send(Date())
     }
 
     let publisher: PassthroughSubject<Date, Never> = .init()
@@ -33,40 +37,41 @@ fileprivate extension FormatStyle where Self == OTPCodeFormat {
     }
 }
 
-struct SUIAccountCell: View {
-
-    private let iconSize: CGFloat = 64.0
-
-    private let account: Account
-    private let commitAccountChange: (Account) -> Void
-    private let displayAccountInfo: (Account) -> Void
-
-    @State private var lastUpdatedDate: Date
-    @State private var currentCode: String
-    @State private var currentProgress: Double
-    @State private var progressIsCritical: Bool
-    @State private var didRecentlyCopy: Bool = false
-
-    init(account: Account, commitAccountChange: @escaping (Account) -> Void, displayAccountInfo: @escaping (Account) -> Void) {
-        self.account = account
-        self.commitAccountChange = commitAccountChange
-        self.displayAccountInfo = displayAccountInfo
-        let now = Date()
-        self.lastUpdatedDate = now
-        self.currentCode = account.password.valueForDate(now)
-        self.currentProgress = account.password.progressForDate(now)
-        self.progressIsCritical = (account.password.timeIntervalRemainingForDate(now) < 5.0)
-    }
-
-    private var accountLabelText: String {
-        let effectiveIssuer: String = account.issuer ?? ""
-        let effectiveName: String = account.name ?? ""
+fileprivate extension Account {
+    var userFacingIssuerAndNameLabel: String {
+        let effectiveIssuer: String = issuer ?? ""
+        let effectiveName: String = name ?? ""
         switch (effectiveIssuer.isEmpty, effectiveName.isEmpty) {
         case (false, false): return "\(effectiveIssuer) (\(effectiveName))"
         case (false, true): return effectiveIssuer
         case (true, false): return effectiveName
         case (true, true): return "—" // TODO: Localized better text
         }
+    }
+}
+
+struct SUIAccountCell: View {
+
+    private let iconSize: CGFloat = 64.0
+
+    private let account: Account
+    private let commitAccountChange: (Account) -> Void
+
+    @State private var lastUpdatedDate: Date
+    @State private var currentCode: String
+    @State private var currentProgress: Double
+    @State private var progressIsCritical: Bool
+    @State private var accountLabel: String
+
+    init(account: Account, commitAccountChange: @escaping (Account) -> Void) {
+        self.account = account
+        self.commitAccountChange = commitAccountChange
+        let now = Date()
+        self.lastUpdatedDate = now
+        self.currentCode = account.password.valueForDate(now)
+        self.currentProgress = account.password.progressForDate(now)
+        self.progressIsCritical = (account.password.timeIntervalRemainingForDate(now) < 5.0)
+        self.accountLabel = account.userFacingIssuerAndNameLabel
     }
 
     private func updateCellContent() {
@@ -82,23 +87,6 @@ struct SUIAccountCell: View {
         account.password.counter += 1
         updateCellContent()
         commitAccountChange(account)
-    }
-
-    private func copyCode() {
-        UIPasteboard.general.string = account.password.valueForDate(.now)
-    }
-
-    private func copyCodeWithDisplay() {
-        copyCode()
-        didRecentlyCopy = true
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1))
-            didRecentlyCopy = false
-        }
-    }
-
-    private func signalDisplayAccountInfo() {
-        displayAccountInfo(account)
     }
 
     var body: some View {
@@ -124,30 +112,19 @@ struct SUIAccountCell: View {
                     .stroke(.tertiary, lineWidth: 0.5) })
             }
 
-            Button(action: copyCodeWithDisplay) {
-                VStack(alignment: .leading, spacing: -2.0) {
-                    if didRecentlyCopy {
-                        Text(.didRecentlyCopyTitle)
-                            .font(.largeTitle.monospacedDigit())
-                            .lineLimit(1, reservesSpace: true)
-                            .minimumScaleFactor(0.25)
-                    } else {
-                        Text(currentCode, format: .otp)
-                            .font(.largeTitle.monospacedDigit())
-                            .lineLimit(1, reservesSpace: true)
-                            .minimumScaleFactor(0.25)
-                    }
+            VStack(alignment: .leading, spacing: -2.0) {
+                Text(currentCode, format: .otp)
+                    .font(.largeTitle.monospacedDigit())
+                    .lineLimit(1, reservesSpace: true)
+                    .minimumScaleFactor(0.25)
 
-                    Text(verbatim: accountLabelText)
-                        .font(.subheadline)
-                        .bold()
-                        .lineLimit(1, reservesSpace: true)
-                }
-                .padding(.bottom, 4.0)
-                // ^ Aligns against the extra vertical spacing the large font size of the number gives.
+                Text(verbatim: accountLabel)
+                    .font(.subheadline)
+                    .bold()
+                    .lineLimit(1, reservesSpace: true)
             }
-            .tint(.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 4.0)
 
             if account.password.timeBased {
                 SUICircularProgressView(progress: $currentProgress, isCritical: $progressIsCritical)
@@ -165,14 +142,8 @@ struct SUIAccountCell: View {
             lastUpdatedDate = $0
             updateCellContent()
         })
-        .contextMenu {
-            Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: copyCode)
-            if !account.password.timeBased {
-                Button(.nextHOTPMenuTitle, systemImage: "forward.end.circle", action: incrementHOTP)
-            }
-            Divider()
-            Button(.moreInfoMenuTitle, systemImage: "info.circle", action: signalDisplayAccountInfo)
-        }
+        .onReceive(account.$name, perform: { _ in accountLabel = account.userFacingIssuerAndNameLabel })
+        .onReceive(account.$issuer, perform: { _ in accountLabel = account.userFacingIssuerAndNameLabel })
     }
 
 }
@@ -223,10 +194,10 @@ fileprivate struct SUICircularProgressView: View {
     }
 
     List {
-       SUIAccountCell(account: totpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
-       SUIAccountCell(account: totpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
-       SUIAccountCell(account: totpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
-       SUIAccountCell(account: hotpAccount, commitAccountChange: commit, displayAccountInfo: { _ in })
+       SUIAccountCell(account: totpAccount, commitAccountChange: commit)
+       SUIAccountCell(account: totpAccount, commitAccountChange: commit)
+       SUIAccountCell(account: totpAccount, commitAccountChange: commit)
+       SUIAccountCell(account: hotpAccount, commitAccountChange: commit)
     }
     .listStyle(.insetGrouped)
 }

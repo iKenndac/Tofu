@@ -38,6 +38,13 @@
 "TimePeriodFieldPrompt" = "Time Period";
 "CounterFieldPrompt" = "Counter";
 
+// Account Details
+
+"AccountEditorTitle" = "Account Information";
+"AccountTypeTitle" = "Type";
+"AccountTypeHOTPLabel" = "Counter-based (HOTP)";
+"AccountTypeTOTPLabel" = "Time-based (TOTP)";
+
 // QR Account Creation
 
 "QRImportSuccessTitle" = "Imported QR Code";

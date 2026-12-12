@@ -19,6 +19,7 @@ struct MainScene: View {
     @State private var showingQRImportSheet: Bool = false
     @State private var importedQRImage: PhotosPickerItem? = nil
     @State private var showingManualAccountAddSheet: Bool = false
+    @State private var showingAccountEditorSheet: Account? = nil
     @State private var displayedQRImportError: QRCodeScanning.Failure? = nil
     @State private var displayedQRImportSuccess: QRCodeScanning.Success? = nil
 
@@ -53,40 +54,48 @@ struct MainScene: View {
     }
 
     private func ingestCreatedAccount(_ account: Account) {
-        do {
-            try model.insertNewAccount(account)
-        } catch {
-            // TODO: Show error
-            print("Error!")
-        }
+        do { try model.insertNewAccount(account) }
+        catch { /* TODO: Show error */ }
+    }
+
+    private func handleAccountChanged(_ account: Account) {
+        do { try model.persistUpdatedAccount(account) }
+        catch { /* TODO: Display error */ }
     }
 
     var body: some View {
         NavigationStack {
-            AccountList()
-                .environmentObject(model)
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Menu(.addAccountMenuTitle, systemImage: "plus") {
-                            Button(action: displayQRScanner) {
-                                Label(.scanQRCodeMenuTitle, systemImage: "qrcode.viewfinder")
-                            }
-                            Button(action: displayQRImport) {
-                                Label(.importQRCodeMenuTitle, systemImage: "doc.viewfinder")
-                            }
-                            Divider()
-                            Button(action: displayManualAddSheet) {
-                                Label(.addAccountManuallyMenuTitle, systemImage: "rectangle.and.pencil.and.ellipsis")
-                            }
+            AccountList(displayAccountEditor: {
+                showingAccountEditorSheet = $0
+            })
+            .environmentObject(model)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu(.addAccountMenuTitle, systemImage: "plus") {
+                        Button(action: displayQRScanner) {
+                            Label(.scanQRCodeMenuTitle, systemImage: "qrcode.viewfinder")
+                        }
+                        Button(action: displayQRImport) {
+                            Label(.importQRCodeMenuTitle, systemImage: "doc.viewfinder")
+                        }
+                        Divider()
+                        Button(action: displayManualAddSheet) {
+                            Label(.addAccountManuallyMenuTitle, systemImage: "rectangle.and.pencil.and.ellipsis")
                         }
                     }
                 }
+            }
         }
         .onChange(of: importedQRImage) { selectedImage in
             if let importedQRImage {
                 handleImportedImage(importedQRImage)
             }
         }
+        .sheet(item: $showingAccountEditorSheet, onDismiss: { showingAccountEditorSheet = nil }, content: {
+            AccountEditorView(account: $0, changedHandler: {
+                handleAccountChanged($0)
+            })
+        })
         .sheet(isPresented: $showingManualAccountAddSheet) {
             ManualAccountCreationView(newAccountHandler: { account in
                 ingestCreatedAccount(account)
@@ -119,17 +128,21 @@ struct AccountList: View {
 
     @EnvironmentObject private var model: AppModel
 
+    private let displayAccountEditor: (Account) -> Void
+
     @State private var isSearching: Bool = false
     @State private var searchText: String = ""
-    @State private var filteredAccounts: [Account] = [] // TODO: Update this on init? Put filtering in the model?
+    @State private var filteredAccounts: [Account] = []
+    @State private var selectedAccount: Account.ID? = nil
+
+    init(displayAccountEditor: @escaping (Account) -> Void) {
+        self.displayAccountEditor = displayAccountEditor
+    }
 
     private func handleAccountChanged(_ account: Account) {
-        do {
-            try model.persistUpdatedAccount(account)
-        } catch {
-            // TODO: Display error.
-            print("Failed!")
-        }
+        // TODO: This is also in the root view. Should it be passed around?
+        do { try model.persistUpdatedAccount(account) }
+        catch { /* TODO: Display error */ }
     }
 
     private func updateFilteredResults(searching accounts: [Account], for searchTerm: String) {
@@ -143,29 +156,49 @@ struct AccountList: View {
         }
     }
 
-    private func handleRequestForAccountInfoDisplay(_ account: Account) {
-        // TODO: Implement this
+    private func displayAccountInfoFromMenu(_ items: Set<Account>) {
+        guard let account = items.first else { return }
+        displayAccountEditor(account)
+    }
+
+    private func copyCodeFromMenu(_ items: Set<Account>) {
+        guard let account = items.first else { return }
+        UIPasteboard.general.string = account.password.valueForDate(.now)
+    }
+
+    private func incrementHOTPFromMenu(_ items: Set<Account>) {
+        guard let account = items.first(where: { !$0.password.timeBased }) else { return }
+        account.password.counter += 1
+        handleAccountChanged(account)
     }
 
     var body: some View {
-        List {
-            if !isSearching {
-                ForEach(model.accounts, content: { account in
-                    SUIAccountCell(account: account, commitAccountChange: handleAccountChanged,
-                                   displayAccountInfo: handleRequestForAccountInfoDisplay)
-                        .id(account.uniqueId)
-                })
-                .onMove { sourceIndexes, destinationIndex in
+        List(selection: $selectedAccount) {
+            ForEach(isSearching ? filteredAccounts : model.accounts, content: { account in
+                SUIAccountCell(account: account, commitAccountChange: handleAccountChanged)
+                    .id(account.uniqueId)
+            })
+            .onCondition(isSearching) {
+                $0.onMove { sourceIndexes, destinationIndex in
                     model.handleManualSortOrderMove(fromOffsets: sourceIndexes, toOffset: destinationIndex)
                 }
-            } else {
-                ForEach(filteredAccounts, content: { account in
-                    SUIAccountCell(account: account, commitAccountChange: handleAccountChanged,
-                                   displayAccountInfo: handleRequestForAccountInfoDisplay)
-                        .id(account.uniqueId)
-                })
             }
         }
+        .contextMenu(forSelectionType: Account.ID.self, menu: { items in
+            let accounts = Set(model.accounts.filter({ items.contains($0.uniqueId) }))
+            Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: { copyCodeFromMenu(accounts) })
+            if accounts.contains(where: { !$0.password.timeBased }) {
+                Button(.nextHOTPMenuTitle, systemImage: "forward.end.circle", action: { incrementHOTPFromMenu(accounts) })
+            }
+            Divider()
+            Button(.moreInfoMenuTitle, systemImage: "info.circle", action: { displayAccountInfoFromMenu(accounts) })
+
+        }, primaryAction: { items in
+            // TODO: We want some visual indication that this happened.
+            let accounts = Set(model.accounts.filter({ items.contains($0.uniqueId) }))
+            copyCodeFromMenu(accounts)
+            selectedAccount = nil
+        })
         .inClosure { view in
             if #available(iOS 17.0, *) {
                 view.searchable(text: $searchText, isPresented: $isSearching, placement: .toolbar,
@@ -181,6 +214,9 @@ struct AccountList: View {
         }
         .onChange(of: model.accounts) { newAccounts in
             updateFilteredResults(searching: newAccounts, for: searchText)
+        }
+        .onAppear {
+            updateFilteredResults(searching: model.accounts, for: searchText)
         }
         .toolbar {
             EditButton()

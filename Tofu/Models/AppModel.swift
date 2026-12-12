@@ -73,6 +73,8 @@ enum ModelError: Error {
         if !keychain.updateAccount(account) { throw .keychainWriteFailure }
         account.noteWasPersisted()
         persistManualSortOrder(of: accounts)
+        AccountCellUpdateSignal.shared.sendManualSignal()
+        // TODO: ^ This is pretty awkward - we should update `Account` to be Observable etc.
     }
 
     // MARK: - Sorting
