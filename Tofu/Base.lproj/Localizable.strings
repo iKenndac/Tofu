@@ -25,6 +25,9 @@
 "DeleteAccountConfirmationMessageWithInfo %@" = "Please make sure two-factor authentication is turned off in the issuer's settings before deleting this account — %@ — to prevent being locked out.";
 "DeleteAccountConfirmationButtonTitle" = "Delete Account";
 
+"FailedToSaveAccountTitle" = "Failed To Save Account";
+"FailedToSaveAccountMessage" = "An error occurred when attempting to write your accounts to the system Keychain. This is likely to lead to data loss - please reboot your device as soon as possible.";
+
 // Add Account Menu
 
 "AddAccountMenuTitle" = "Add Account";
@@ -68,6 +71,13 @@
 "QRScanFailedMessage" = "The scanned QR code is invalid. Please try a different QR code.";
 "QRScanCameraFailedMessage" = "Unable to access camera.\n\nDoes Tofu have permission to use your device's camera?";
 
+// Importing from URLs
+
+"URLInvalidTitle" = "Could Not Import Account";
+"URLInvalidMessage" = "The account information was not of the expected format.";
+"URLImportedTitle" = "Account Imported";
+"URLImportedMessage" = "The account was successfully imported.";
+"URLImportedMessageWithInfo %@" = "The account \"%@\" was successfully imported.";
 
 // Importing Migration Archives
 

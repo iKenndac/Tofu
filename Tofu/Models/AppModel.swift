@@ -62,6 +62,25 @@ enum ModelError: Error {
 
     @Published private(set) var accounts: [Account]
 
+    func insertNewAccounts(_ newAccounts: [Account]) throws(ModelError) {
+        var insertedAccounts: [Account] = []
+        var didEncounterError: Bool = false
+
+        for account in newAccounts {
+            if !keychain.insertAccount(account) {
+                didEncounterError = true
+                break
+            } else {
+                insertedAccounts.append(account)
+            }
+        }
+
+        insertedAccounts.forEach({ $0.noteWasPersisted() })
+        accounts.append(contentsOf: insertedAccounts)
+        persistManualSortOrder(of: accounts)
+        if didEncounterError { throw .keychainWriteFailure }
+    }
+
     func insertNewAccount(_ account: Account) throws(ModelError) {
         if !keychain.insertAccount(account) { throw .keychainWriteFailure }
         account.noteWasPersisted()
