@@ -188,7 +188,7 @@ struct AccountList: View {
                         } else {
                             $0.background {
                                 RoundedRectangle(cornerRadius: 200.0, style: .continuous)
-                                    .fill(.regularMaterial)
+                                    .fill(.background)
                             }
                         }
                     }

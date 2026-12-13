@@ -2,6 +2,3 @@
 // https://help.apple.com/xcode/#/dev745c5c974
 
 MARKETING_VERSION = 2.0.1
-
-// TODO:
-// - Test glass effect "Copied!" overlay on older OSes
