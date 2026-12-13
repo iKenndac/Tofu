@@ -50,7 +50,7 @@ extension Account {
     }
 }
 
-struct SUIAccountCell: View {
+struct AccountCell: View {
 
     private let iconSize: CGFloat = 64.0
 
@@ -194,10 +194,10 @@ fileprivate struct SUICircularProgressView: View {
     }
 
     List {
-       SUIAccountCell(account: totpAccount, commitAccountChange: commit)
-       SUIAccountCell(account: totpAccount, commitAccountChange: commit)
-       SUIAccountCell(account: totpAccount, commitAccountChange: commit)
-       SUIAccountCell(account: hotpAccount, commitAccountChange: commit)
+        AccountCell(account: totpAccount, commitAccountChange: commit)
+        AccountCell(account: totpAccount, commitAccountChange: commit)
+        AccountCell(account: totpAccount, commitAccountChange: commit)
+        AccountCell(account: hotpAccount, commitAccountChange: commit)
     }
     .listStyle(.insetGrouped)
 }

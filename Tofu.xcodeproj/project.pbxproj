@@ -20,7 +20,7 @@
 		500A586D30CDABAF006B28B6 /* CameraQRScanningViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A586C30CDABAF006B28B6 /* CameraQRScanningViewController.swift */; };
 		500A587B30CDAD0D006B28B6 /* beep.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 500A587A30CDAD0D006B28B6 /* beep.mp3 */; };
 		500A589A30CDB08B006B28B6 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500A589830CDB088006B28B6 /* QRScannerView.swift */; };
-		501A8DCA30B34AE1006859F0 /* SUIAccountCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */; };
+		501A8DCA30B34AE1006859F0 /* AccountCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8DC830B34ADE006859F0 /* AccountCell.swift */; };
 		501A8E4330B359D6006859F0 /* Account+ImageDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */; };
 		506C3D6830BCA20D00EB8EAA /* ManualAccountCreationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */; };
 		5072905430B386F1001B27CC /* MainScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5072905230B386E7001B27CC /* MainScene.swift */; };
@@ -68,7 +68,7 @@
 		500A586C30CDABAF006B28B6 /* CameraQRScanningViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraQRScanningViewController.swift; sourceTree = "<group>"; };
 		500A587A30CDAD0D006B28B6 /* beep.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = beep.mp3; sourceTree = "<group>"; };
 		500A589830CDB088006B28B6 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
-		501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SUIAccountCell.swift; sourceTree = "<group>"; };
+		501A8DC830B34ADE006859F0 /* AccountCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountCell.swift; sourceTree = "<group>"; };
 		501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+ImageDatabase.swift"; sourceTree = "<group>"; };
 		506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualAccountCreationView.swift; sourceTree = "<group>"; };
 		5072905230B386E7001B27CC /* MainScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScene.swift; sourceTree = "<group>"; };
@@ -168,7 +168,7 @@
 				5085F0F130CDE8FA00FD763E /* App.swift */,
 				500A589830CDB088006B28B6 /* QRScannerView.swift */,
 				5072905230B386E7001B27CC /* MainScene.swift */,
-				501A8DC830B34ADE006859F0 /* SUIAccountCell.swift */,
+				501A8DC830B34ADE006859F0 /* AccountCell.swift */,
 				506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */,
 				500A581D30CDA097006B28B6 /* AccountEditorView.swift */,
 			);
@@ -349,7 +349,7 @@
 				5072905430B386F1001B27CC /* MainScene.swift in Sources */,
 				EB61B64D25D2BE15000B1735 /* UIViewController.swift in Sources */,
 				500A586D30CDABAF006B28B6 /* CameraQRScanningViewController.swift in Sources */,
-				501A8DCA30B34AE1006859F0 /* SUIAccountCell.swift in Sources */,
+				501A8DCA30B34AE1006859F0 /* AccountCell.swift in Sources */,
 				50D6A20230A3570600FC19C3 /* ImportFlow.swift in Sources */,
 				25A81D451C53923D008E51B9 /* Data.swift in Sources */,
 				501A8E4330B359D6006859F0 /* Account+ImageDatabase.swift in Sources */,

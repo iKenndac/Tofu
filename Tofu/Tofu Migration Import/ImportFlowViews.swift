@@ -297,6 +297,7 @@ struct BottomSafeAreaButtons<PrimaryButton: View, SecondaryButton: View>: View {
                 }
                 .frame(maxWidth: 450.0)
             }
+            .zIndex(20) // Without this, the glass buttons get clipped by the below Color when interacted with :-/
             .background(Color.systemBackground)
 
             Color.systemBackground

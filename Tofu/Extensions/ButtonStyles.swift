@@ -25,14 +25,23 @@ struct BigButtonStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(maxWidth: .infinity, minHeight: 50.0, maxHeight: 50.0)
-            .contentShape(RoundedRectangle(cornerRadius: 8.0))
-            .padding(.horizontal, 20.0)
-            .font(.body.bold())
-            .foregroundColor(type.foregroundColor.opacity(configuration.isPressed ? 0.6 : 1.0))
-            .background(type.backgroundColor.opacity(configuration.isPressed ? 0.6 : 1.0))
-            .cornerRadius(8.0)
-            .clipShape(RoundedRectangle(cornerRadius: 8.0))
+        if #available(anyAppleOS 26.0, *) {
+            configuration.label
+                .frame(maxWidth: .infinity, minHeight: 50.0, maxHeight: 50.0)
+                .padding(.horizontal, 20.0)
+                .font(.body.bold())
+                .foregroundColor(type.foregroundColor)
+                .glassEffect(.regular.interactive().tint(type.backgroundColor))
+        } else {
+            configuration.label
+                .frame(maxWidth: .infinity, minHeight: 50.0, maxHeight: 50.0)
+                .contentShape(RoundedRectangle(cornerRadius: 8.0))
+                .padding(.horizontal, 20.0)
+                .font(.body.bold())
+                .foregroundColor(type.foregroundColor.opacity(configuration.isPressed ? 0.6 : 1.0))
+                .background(type.backgroundColor.opacity(configuration.isPressed ? 0.6 : 1.0))
+                .cornerRadius(8.0)
+                .clipShape(RoundedRectangle(cornerRadius: 8.0))
+        }
     }
 }

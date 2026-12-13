@@ -4,5 +4,4 @@
 MARKETING_VERSION = 2.0.1
 
 // TODO:
-// - Test on Duo
 // - Test glass effect "Copied!" overlay on older OSes

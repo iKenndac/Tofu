@@ -83,7 +83,7 @@ struct AccountList: View {
         let sourceAccounts = isSearching ? filteredAccounts : model.accounts
         List(selection: $selectedAccount) {
             ForEach(sourceAccounts, content: { account in
-                SUIAccountCell(account: account, commitAccountChange: handleAccountChanged)
+                AccountCell(account: account, commitAccountChange: handleAccountChanged)
                     .id(account.uniqueId)
                     .onCondition(!isSearching) {
                         $0.swipeActions {
