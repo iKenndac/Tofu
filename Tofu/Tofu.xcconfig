@@ -4,7 +4,6 @@
 MARKETING_VERSION = 2.0.1
 
 // TODO:
-// - URL handling, opening migration files
 // - Test on Duo
 // - Test glass effect "Copied!" overlay on older OSes
 // - Look through old UI code to make sure we didn't miss anything, then delete it

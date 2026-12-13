@@ -184,7 +184,9 @@ struct ImportConfirmationView: View {
         .navigationBarBackButtonHidden()
         .task {
             candidateAccounts = context.decryptedImportAccounts.map({ toImport in
-                let exists = context.existingAccounts.contains(where: { $0 == toImport })
+                // Older archives don't contain a UUID, which means a standard equality check doesn't work here due
+                // to a new one being generated on the in. Instead, we just compare passwords.
+                let exists = context.existingAccounts.contains(where: { $0.password == toImport.password })
                 return .init(account: toImport, canImport: !exists)
             })
             importableAccounts = candidateAccounts.filter({ $0.canImport }).map({ $0.account })
