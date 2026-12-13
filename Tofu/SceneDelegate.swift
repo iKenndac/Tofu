@@ -63,8 +63,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func handleOpeningOfMigrationArchive(at archiveUrl: URL, accountDestination: AccountCreationDelegate,
                                          presentingIn viewController: UIViewController) {
-        guard ExternalDataInterop.appearsToBeValidMigrationDocument(at: archiveUrl),
-              let data = try? Data(contentsOf: archiveUrl) else {
+        // The file may be a security-scoped URL, so all access has to happen inside the scope. We read it once here
+        // and carry the data forward, because the scope is released as soon as we return.
+        let archiveData = archiveUrl.withSecurityScopedAccess { url -> Data? in
+            guard let data = try? Data(contentsOf: url),
+                  ExternalDataInterop.appearsToBeValidMigrationDocument(in: data) else { return nil }
+            return data
+        }
+
+        guard let archiveData else {
             let alert = UIAlertController(
                 title: Localizable.migrationDocumentReadingFailedTitle,
                 message: Localizable.migrationDocumentReadingFailedMessage,
@@ -74,7 +81,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        MigrationImportController.presentImport(from: data, at: archiveUrl, into: Keychain().accounts,
+        MigrationImportController.presentImport(from: archiveData, at: archiveUrl, into: Keychain().accounts,
                                                 importedAccountDestination: accountDestination,
                                                 presentingIn: viewController, animated: true)
     }

@@ -19,7 +19,14 @@ class ExternalDataInterop {
     /// Check if the given file appears to be a valid migration document.
     static func appearsToBeValidMigrationDocument(at url: URL) -> Bool {
         // We can't tell *that* much without the encryption key, but we can give it a good guess.
-        guard let data = try? Data(contentsOf: url) else { return false }
+        return url.withSecurityScopedAccess { url in
+            guard let data = try? Data(contentsOf: url) else { return false }
+            return appearsToBeValidMigrationDocument(in: data)
+        }
+    }
+
+    /// Check if the given data appears to be a valid migration document.
+    static func appearsToBeValidMigrationDocument(in data: Data) -> Bool {
         let decodedContainer = try? NSKeyedUnarchiver.unarchivedObject(ofClass: EncryptedAccountContainer.self, from: data)
         return (decodedContainer != nil)
     }
