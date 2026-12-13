@@ -193,6 +193,7 @@ struct MainScene: View {
             }
 
             flowCoordinator
+                .interactiveDismissDisabled()
         }
         .sheet(isPresented: $showingManualAccountAddSheet) {
             ManualAccountCreationView(newAccountHandler: { account in
