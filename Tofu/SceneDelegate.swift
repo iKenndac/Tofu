@@ -63,8 +63,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func handleOpeningOfMigrationArchive(at archiveUrl: URL, accountDestination: AccountCreationDelegate,
                                          presentingIn viewController: UIViewController) {
-        guard ExternalDataInterop.appearsToBeValidMigrationDocument(at: archiveUrl),
-              let data = try? Data(contentsOf: archiveUrl) else {
+        guard let scopedUrl = try? SecurityScopedURL(accessingSystemProvidedURL: archiveUrl),
+              ExternalDataInterop.appearsToBeValidMigrationDocument(at: scopedUrl.url),
+              let data = try? Data(contentsOf: scopedUrl.url) else {
             let alert = UIAlertController(
                 title: Localizable.migrationDocumentReadingFailedTitle,
                 message: Localizable.migrationDocumentReadingFailedMessage,
@@ -74,7 +75,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        MigrationImportController.presentImport(from: data, at: archiveUrl, into: Keychain().accounts,
+        MigrationImportController.presentImport(from: data, at: scopedUrl, into: Keychain().accounts,
                                                 importedAccountDestination: accountDestination,
                                                 presentingIn: viewController, animated: true)
     }

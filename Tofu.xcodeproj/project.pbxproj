@@ -33,6 +33,7 @@
 		25A81D5B1C5F656A008E51B9 /* CircularProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A81D5A1C5F656A008E51B9 /* CircularProgressView.swift */; };
 		25CF8B6C1C57946B00665FFE /* AlgorithmsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25CF8B6B1C57946B00665FFE /* AlgorithmsViewController.swift */; };
 		5098665430A26E28006561AC /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5098665330A26E25006561AC /* SceneDelegate.swift */; };
+		50B03ABF30CEE44000D1BBE1 /* SecurityScopedURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */; };
 		50C456A12B2325A0009C83C6 /* ExternalDataInterop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C456A02B2325A0009C83C6 /* ExternalDataInterop.swift */; };
 		50D6A1FF30A3566000FC19C3 /* FlowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A1FE30A3566000FC19C3 /* FlowCoordinator.swift */; };
 		50D6A20230A3570600FC19C3 /* ImportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A20130A3570600FC19C3 /* ImportFlow.swift */; };
@@ -94,6 +95,7 @@
 		25A81D5A1C5F656A008E51B9 /* CircularProgressView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CircularProgressView.swift; sourceTree = "<group>"; };
 		25CF8B6B1C57946B00665FFE /* AlgorithmsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlgorithmsViewController.swift; sourceTree = "<group>"; };
 		5098665330A26E25006561AC /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedURL.swift; sourceTree = "<group>"; };
 		50C456992B232054009C83C6 /* Tofu.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Tofu.xcconfig; path = Tofu/Tofu.xcconfig; sourceTree = "<group>"; };
 		50C456A02B2325A0009C83C6 /* ExternalDataInterop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDataInterop.swift; sourceTree = "<group>"; };
 		50D6A1FE30A3566000FC19C3 /* FlowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowCoordinator.swift; sourceTree = "<group>"; };
@@ -221,6 +223,7 @@
 				2506E6E21C6F83AE00E694D3 /* Password.swift */,
 				2506E6E41C6F9A5A00E694D3 /* Algorithm.swift */,
 				50C456A02B2325A0009C83C6 /* ExternalDataInterop.swift */,
+				50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -434,6 +437,7 @@
 				2506E6E51C6F9A5A00E694D3 /* Algorithm.swift in Sources */,
 				50D6A23730A3616600FC19C3 /* SwiftUI.swift in Sources */,
 				5098665430A26E28006561AC /* SceneDelegate.swift in Sources */,
+				50B03ABF30CEE44000D1BBE1 /* SecurityScopedURL.swift in Sources */,
 				50D6A22D30A360EE00FC19C3 /* ImportFlowViews.swift in Sources */,
 				259FAC541C765FEB0013B4F7 /* AlgorithmSelectionDelegate.swift in Sources */,
 				25A81D5B1C5F656A008E51B9 /* CircularProgressView.swift in Sources */,
