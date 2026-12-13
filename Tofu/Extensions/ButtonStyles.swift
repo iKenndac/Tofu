@@ -18,7 +18,7 @@ struct BigButtonStyle: ButtonStyle {
 
         var foregroundColor: Color {
             switch self {
-            case .primary: return .white
+            case .primary: return .systemBackground
             case .secondary: return .primary
             }
         }

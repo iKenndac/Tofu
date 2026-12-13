@@ -134,7 +134,7 @@ struct AccountCell: View {
                     .buttonStyle(.plain)
                     .font(.system(size: 30.0, weight: .light, design: .rounded))
                     .labelStyle(.iconOnly)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Color.accentColor)
                     .frame(width: 28.0, height: 28.0)
             }
         }
@@ -159,7 +159,7 @@ fileprivate struct SUICircularProgressView: View {
         if isCritical {
             return .red
         } else {
-            return .blue
+            return .accentColor
         }
     }
 
