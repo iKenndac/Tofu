@@ -21,3 +21,10 @@ Tofu is available for free on the App Store.
 
 [![Download on the App Store](https://tofuauth.com/images/app-store.svg)](https://apps.apple.com/app/tofu-2-authenticator/id6474446499)
 
+## A Note On Generative AI
+
+The goal of Tofu is to be a basic, easy-to-understand app and codebase. It’s also important to be respectful of the time of the contributors that work on Tofu for free in their valuable spare time.
+
+Since generative AI loves to, well, generate, we’ve taken the position of banning AI-generated code, bug reports, and pull request descriptions from this project simply to avoid having to waste time reading through hundreds upon hundreds of words for every little interaction.
+
+Remember: Be kind, ~rewind~ be succinct!
