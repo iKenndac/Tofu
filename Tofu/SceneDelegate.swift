@@ -12,12 +12,15 @@ import UIKit
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
+    var pendingURLContexts: Set<UIOpenURLContext>?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
         // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
         // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
         guard let _ = (scene as? UIWindowScene) else { return }
+        // We don't have a UI to present into just yet. Let's hang on a sec.
+        pendingURLContexts = connectionOptions.urlContexts
     }
 
     // Asks the delegate to open one or more URLs.
@@ -60,8 +63,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func handleOpeningOfMigrationArchive(at archiveUrl: URL, accountDestination: AccountCreationDelegate,
                                          presentingIn viewController: UIViewController) {
-        guard ExternalDataInterop.appearsToBeValidMigrationDocument(at: archiveUrl),
-              let data = try? Data(contentsOf: archiveUrl) else {
+        guard let scopedUrl = try? SecurityScopedURL(accessingSystemProvidedURL: archiveUrl),
+              ExternalDataInterop.appearsToBeValidMigrationDocument(at: scopedUrl.url),
+              let data = try? Data(contentsOf: scopedUrl.url) else {
             let alert = UIAlertController(
                 title: Localizable.migrationDocumentReadingFailedTitle,
                 message: Localizable.migrationDocumentReadingFailedMessage,
@@ -71,7 +75,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        MigrationImportController.presentImport(from: data, at: archiveUrl, into: Keychain().readAccounts(),
+        MigrationImportController.presentImport(from: data, at: scopedUrl, into: Keychain().readAccounts(),
                                                 importedAccountDestination: accountDestination,
                                                 presentingIn: viewController, animated: true)
     }
@@ -86,6 +90,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         // Called when the scene has moved from an inactive state to an active state.
         // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+        if let urls = pendingURLContexts {
+            self.scene(scene, openURLContexts: urls)
+            pendingURLContexts = nil
+        }
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

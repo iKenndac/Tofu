@@ -4,7 +4,7 @@ import Combine
 
 class MigrationImportController {
 
-    static func presentImport(from archiveData: Data, at url: URL, into accounts: [Account],
+    static func presentImport(from archiveData: Data, at scopedUrl: SecurityScopedURL, into accounts: [Account],
                               importedAccountDestination: AccountCreationDelegate,
                               presentingIn parentViewController: UIViewController, animated: Bool) {
 
@@ -15,8 +15,8 @@ class MigrationImportController {
 
         let flowCoordinator = FlowCoordinator<MigrationImportStep>(initialStep: startStep) { id, action, context in
             // We can get URLs from the Inbox directory. Those should be deleted when we're done with them.
-            if url.isInAppInbox {
-                try? FileManager.default.removeItem(at: url)
+            if scopedUrl.url.isInAppInbox {
+                try? FileManager.default.removeItem(at: scopedUrl.url)
             }
 
             if action == .confirm && !context.accountsToImport.isEmpty {
