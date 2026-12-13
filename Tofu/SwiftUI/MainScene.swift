@@ -54,7 +54,7 @@ struct MainScene: View {
     @StateObject private var model: AppModel = .shared
 
     private struct DataImportContext: Identifiable, Hashable, Equatable {
-        let url: URL // This might want to be a security-scoped URL
+        let scopedUrl: SecurityScopedURL
         let data: Data
         var id: DataImportContext { return self }
     }
@@ -103,12 +103,14 @@ struct MainScene: View {
 
     private func handleIncomingUrl(_ url: URL) {
         if url.isFileURL, url.pathExtension == "tofumigration" {
-            guard ExternalDataInterop.appearsToBeValidMigrationDocument(at: url), let data = try? Data(contentsOf: url) else {
+            guard let scopedUrl = try? SecurityScopedURL(accessingSystemProvidedURL: url),
+                  ExternalDataInterop.appearsToBeValidMigrationDocument(at: scopedUrl.url),
+                  let data = try? Data(contentsOf: scopedUrl.url) else {
                 displayedDialog = .failedToReadMigrationDocument
                 return
             }
 
-            importingMigrationData = .init(url: url, data: data)
+            importingMigrationData = .init(scopedUrl: scopedUrl, data: data)
             return
         }
 
@@ -177,7 +179,9 @@ struct MainScene: View {
             let startStep = MigrationImportStep.collectPasscode(for: importContext.data, existingAccounts: model.accounts)
             let flowCoordinator = FlowCoordinator<MigrationImportStep>(initialStep: startStep) { id, action, context in
                 // We can get URLs from the Inbox directory. Those should be deleted when we're done with them.
-                if importContext.url.isInAppInbox { try? FileManager.default.removeItem(at: importContext.url) }
+                if importContext.scopedUrl.url.isInAppInbox {
+                    try? FileManager.default.removeItem(at: importContext.scopedUrl.url)
+                }
 
                 if action == .confirm && !context.accountsToImport.isEmpty {
                     do { try model.insertNewAccounts(context.accountsToImport) }
