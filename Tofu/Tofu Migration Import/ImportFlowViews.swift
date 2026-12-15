@@ -137,15 +137,15 @@ struct ImportConfirmationView: View {
                                 Text(verbatim: account.account.issuer ?? Localizable.importNoIssuerLabel)
                                     .bold()
                                     .lineLimit(1, reservesSpace: true)
-                                    .fixedSize()
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(verbatim: account.account.name ?? Localizable.importNoNameLabel)
                                     .lineLimit(1, reservesSpace: true)
-                                    .fixedSize()
+                                    .fixedSize(horizontal: false, vertical: true)
 
                                 if !account.canImport {
                                     Text(.importItemAlreadyPresentLabel)
                                         .lineLimit(1, reservesSpace: true)
-                                        .fixedSize()
+                                        .fixedSize(horizontal: false, vertical: true)
                                         .foregroundStyle(.red)
                                 }
                             }
