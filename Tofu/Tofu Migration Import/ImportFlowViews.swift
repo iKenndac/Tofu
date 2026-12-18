@@ -137,15 +137,15 @@ struct ImportConfirmationView: View {
                                 Text(verbatim: account.account.issuer ?? Localizable.importNoIssuerLabel)
                                     .bold()
                                     .lineLimit(1, reservesSpace: true)
-                                    .fixedSize()
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(verbatim: account.account.name ?? Localizable.importNoNameLabel)
                                     .lineLimit(1, reservesSpace: true)
-                                    .fixedSize()
+                                    .fixedSize(horizontal: false, vertical: true)
 
                                 if !account.canImport {
                                     Text(.importItemAlreadyPresentLabel)
                                         .lineLimit(1, reservesSpace: true)
-                                        .fixedSize()
+                                        .fixedSize(horizontal: false, vertical: true)
                                         .foregroundStyle(.red)
                                 }
                             }
@@ -184,7 +184,9 @@ struct ImportConfirmationView: View {
         .navigationBarBackButtonHidden()
         .task {
             candidateAccounts = context.decryptedImportAccounts.map({ toImport in
-                let exists = context.existingAccounts.contains(where: { $0 == toImport })
+                // Older archives don't contain a UUID, which means a standard equality check doesn't work here due
+                // to a new one being generated on the in. Instead, we just compare passwords.
+                let exists = context.existingAccounts.contains(where: { $0.password == toImport.password })
                 return .init(account: toImport, canImport: !exists)
             })
             importableAccounts = candidateAccounts.filter({ $0.canImport }).map({ $0.account })
@@ -295,6 +297,7 @@ struct BottomSafeAreaButtons<PrimaryButton: View, SecondaryButton: View>: View {
                 }
                 .frame(maxWidth: 450.0)
             }
+            .zIndex(20) // Without this, the glass buttons get clipped by the below Color when interacted with :-/
             .background(Color.systemBackground)
 
             Color.systemBackground

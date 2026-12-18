@@ -2,37 +2,6 @@ import Foundation
 import SwiftUI
 import Combine
 
-class MigrationImportController {
-
-    static func presentImport(from archiveData: Data, at scopedUrl: SecurityScopedURL, into accounts: [Account],
-                              importedAccountDestination: AccountCreationDelegate,
-                              presentingIn parentViewController: UIViewController, animated: Bool) {
-
-        // The SwiftUI view needs a completion handler at init time, but we don't have the UIKit view controller at that
-        // point. This is a reference point for the completion handler to capture so the SwiftUI view can dismiss it.
-        weak var presentedMigrationFlowController: UIViewController? = nil
-        let startStep = MigrationImportStep.collectPasscode(for: archiveData, existingAccounts: accounts)
-
-        let flowCoordinator = FlowCoordinator<MigrationImportStep>(initialStep: startStep) { id, action, context in
-            // We can get URLs from the Inbox directory. Those should be deleted when we're done with them.
-            if scopedUrl.url.isInAppInbox {
-                try? FileManager.default.removeItem(at: scopedUrl.url)
-            }
-
-            if action == .confirm && !context.accountsToImport.isEmpty {
-                importedAccountDestination.createAccounts(context.accountsToImport)
-            }
-
-            presentedMigrationFlowController?.dismiss(animated: true)
-        }
-
-        let root = UIHostingController(rootView: flowCoordinator)
-        root.modalPresentationStyle = .fullScreen
-        presentedMigrationFlowController = root
-        parentViewController.present(root, animated: animated)
-    }
-}
-
 extension MigrationImportStep {
 
     /// The UI to collect the passcode for the encrypted data.
