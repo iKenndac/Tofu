@@ -33,7 +33,7 @@ struct ManualAccountCreationView: View {
 
     private func confirm() {
         guard calculateFormIsValid() else { return }
-        guard let secretData = Data(base32Encoded: secret) else { return }
+        guard let secretData = Data(base32Encoded: sanitiseSecret(secret)) else { return }
 
         let password = Password()
         password.timeBased = isTimeBased
@@ -60,9 +60,19 @@ struct ManualAccountCreationView: View {
         formIsValid = calculateFormIsValid()
     }
 
+    private func sanitiseSecret(_ secret: String) -> String {
+        return secret
+            .replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "\t", with: "")
+            .replacingOccurrences(of: "\n", with: "")
+            .replacingOccurrences(of: "\r", with: "")
+    }
+
     private func calculateFormIsValid() -> Bool {
-        // Can't have an invalid secret.
-        if secret.isEmpty || Data(base32Encoded: secret) == nil {
+        // Can't have an invalid secret, but do allow whitespace in the field (that we strip out).
+        let sanitisedSecret = sanitiseSecret(secret)
+
+        if sanitisedSecret.isEmpty || Data(base32Encoded: sanitisedSecret) == nil {
             return false
         }
 
