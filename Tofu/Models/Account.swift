@@ -1,19 +1,21 @@
 import Foundation
 
-@objc(Account) class Account: NSObject, NSSecureCoding {
+@objc(Account) class Account: NSObject, NSSecureCoding, ObservableObject {
     static var supportsSecureCoding: Bool { return true }
 
-    /// This is a "pointer" to the account in the Keychain, and is set upon encode to/decode from such. It's not
-    /// included in serialisation or equality checks, since it's not required for exporting to/importing from from
-    /// elsewhere, and isn't useful for duplicate checking etc.
-    var persistentRef: Data?
-    var name: String?
-    var issuer: String?
+    @Published var name: String?
+    @Published var issuer: String?
     var password = Password()
+    let uniqueId: UUID
 
-    override init() {}
+    private(set) var uuidIsPeristed: Bool
 
-    init?(url: URL) {
+    override init() {
+        uniqueId = UUID()
+        uuidIsPeristed = false
+    }
+
+    init?(url: URL, uniqueIdOverride: UUID? = nil) {
         let label = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let host = url.host, host == "hotp" || host == "totp" else { return nil }
         let labelComponents = label.components(separatedBy: ":")
@@ -25,6 +27,8 @@ import Foundation
 
         name = labelComponents.last?.trimmingCharacters(in: CharacterSet.whitespaces)
         issuer = labelComponents.count > 1 ? labelComponents.first : nil
+        uniqueId = (uniqueIdOverride ?? UUID())
+        uuidIsPeristed = false
         password.timeBased = host == "totp"
         for queryItem in queryItems {
             switch queryItem.name {
@@ -70,6 +74,14 @@ import Foundation
 
         name = coder.decodeObject(of: NSString.self, forKey: "name") as? String
         issuer = coder.decodeObject(of: NSString.self, forKey: "issuer") as? String
+        if let existingUUID = coder.decodeObject(of: NSUUID.self, forKey: "uuid") as? UUID {
+            uniqueId = existingUUID
+            uuidIsPeristed = true
+        } else {
+            uniqueId = UUID()
+            uuidIsPeristed = false
+            // ^ Added in Tofu 2.1, transparent addition is fine.
+        }
     }
 
     func encode(with coder: NSCoder) {
@@ -81,11 +93,16 @@ import Foundation
         coder.encode(Int32(password.period), forKey: "period")
         coder.encode(name, forKey: "name")
         coder.encode(issuer, forKey: "issuer")
+        coder.encode(uniqueId, forKey: "uuid")
+    }
+
+    func noteWasPersisted() {
+        uuidIsPeristed = true
     }
 
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? Account else { return false }
-        return name == other.name && issuer == other.issuer && password == other.password
+        return name == other.name && issuer == other.issuer && password == other.password && uniqueId == other.uniqueId
     }
 
     override var hash: Int { 

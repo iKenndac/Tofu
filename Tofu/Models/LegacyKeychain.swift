@@ -25,7 +25,7 @@ private func unarchiveAccountWithData(_ data: Data) -> Account? {
 }
 
 private func unarchiveV1AccountWithData(_ data: Data) -> Account? {
-    // This is here to decode accounts saved with Tofu >= 1.11. Since then, we've moved to a
+    // This is here to decode accounts saved with Tofu <= 1.11. Since then, we've moved to a
     // slightly different encoding method (Accounts now conform to NSSecureCoding directly).
     guard let coder = try? NSKeyedUnarchiver(forReadingFrom: data),
           let secret = coder.decodeObject(of: NSData.self, forKey: "secret") as? Data,
@@ -58,12 +58,12 @@ private func accountWithPersistentRef(_ persistentRef: Data) -> Account? {
     guard code == errSecSuccess,
         let data = result as? Data,
         let account = unarchiveAccountWithData(data) else { return nil }
-    account.persistentRef = persistentRef
     return account
 }
 
-class Keychain {
-    var accounts: [Account] {
+// Keychain access code for Tofu 1.x and 2.0.x.
+class LegacyKeychain: ObservableObject {
+    func readLegacyAccounts() -> [Data: Account] {
         let query: [NSString: AnyObject] = [
             kSecClass: kSecClassGenericPassword,
             kSecReturnPersistentRef: kCFBooleanTrue,
@@ -71,44 +71,14 @@ class Keychain {
         ]
         var result: AnyObject?
         let code = SecItemCopyMatching(query as CFDictionary, &result)
-        guard code == errSecSuccess, let persistentRefs = result as? [Data] else { return [] }
-        return persistentRefs.compactMap { accountWithPersistentRef($0) }
+        guard code == errSecSuccess, let persistentRefs = result as? [Data] else { return [:] }
+        return persistentRefs.reduce(into: [:]) { $0[$1] = accountWithPersistentRef($1) }
     }
 
-    func insertAccount(_ account: Account) -> Bool {
-        guard let accountData = try? archivedDataForKeychainWithAccount(account) else { return false }
-        let query: [NSString: AnyObject] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrAccount: ProcessInfo().globallyUniqueString as AnyObject,
-            kSecAttrDescription: account.description as AnyObject,
-            kSecValueData: accountData as AnyObject,
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlocked,
-            kSecReturnPersistentRef: true as AnyObject,
-        ]
-        var result: AnyObject?
-        guard SecItemAdd(query as CFDictionary, &result) == errSecSuccess else { return false }
-        account.persistentRef = (result as! Data)
-        return true
-    }
-
-    func updateAccount(_ account: Account) -> Bool {
-        guard let accountData = try? archivedDataForKeychainWithAccount(account) else { return false }
+    func deleteAccount(withPersistentRef persistentRef: Data) -> Bool {
         let query: [NSString: Any] = [
             kSecClass: kSecClassGenericPassword,
-            kSecValuePersistentRef: account.persistentRef!
-        ]
-        let attributes: [NSString: AnyObject] = [
-            kSecAttrDescription: account.description as AnyObject,
-            kSecValueData: accountData as AnyObject,
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlocked,
-        ]
-        return SecItemUpdate(query as CFDictionary, attributes as CFDictionary) == errSecSuccess
-    }
-
-    func deleteAccount(_ account: Account) -> Bool {
-        let query: [NSString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecValuePersistentRef: account.persistentRef!
+            kSecValuePersistentRef: persistentRef
         ]
         return SecItemDelete(query as CFDictionary) == errSecSuccess
     }

@@ -1,0 +1,104 @@
+"OKButtonTitle" = "OK";
+"LaterButtonTitle" = "Later";
+"ContinueButtonTitle %@" = "Continue %@";
+"DontShowAgainButtonTitle" = "Don't Show Again";
+"CancelButtonTitle" = "Cancel";
+"AddButtonTitle" = "Add";
+"DeleteButtonTitle" = "Delete";
+"CopyMenuItemTitle" = "Copy";
+
+// Accounts
+
+"WelcomeToTofuTitle" = "Welcome to Tofu!";
+"WelcomeToTofuMessage %@" = "Tofu is an easy-to-use, open-source two-factor authentication app designed specifically for Apple platforms.\n\nGet started by adding an account using the %@ button above.";
+
+"AccountsViewTitle" = "Accounts";
+"SearchFieldPlaceholder" = "Search";
+"NoSearchResultsMessage" = "No accounts match the entered search term.";
+"NextHOTPButtonTitle" = "Next";
+"NextHOTPMenuTitle" = "Next Code";
+"CopyCodeMenuTitle" = "Copy Code";
+"MoreInfoMenuTitle" = "More Information…";
+"DidRecentlyCopyTitle" = "Code copied!";
+"DeleteAccountConfirmationTitle" = "Deleting this account will not turn off two-factor authentication!";
+"DeleteAccountConfirmationMessage" = "Please make sure two-factor authentication is turned off in the issuer's settings before deleting this account to prevent being locked out.";
+"DeleteAccountConfirmationMessageWithInfo %@" = "Please make sure two-factor authentication is turned off in the issuer's settings before deleting this account — %@ — to prevent being locked out.";
+"DeleteAccountConfirmationButtonTitle" = "Delete Account";
+
+"FailedToSaveAccountTitle" = "Failed To Save Account";
+"FailedToSaveAccountMessage" = "An error occurred when attempting to write your accounts to the system Keychain. This is likely to lead to data loss - please reboot your device as soon as possible.";
+
+// Add Account Menu
+
+"AddAccountMenuTitle" = "Add Account";
+"ScanQRCodeMenuTitle" = "Scan QR Code…";
+"ImportQRCodeMenuTitle" = "Import QR Code Image…";
+"AddAccountManuallyMenuTitle" = "Add Manually…";
+
+// Manual Account Creation
+
+"ManualAccountCreationTitle" = "Add Account";
+"DisplaySectionTitle" = "Display";
+"AccountNameFieldPrompt" = "Account Name";
+"IssuerFieldPrompt" = "Issuer";
+"DetailsSectionTitle" = "Details";
+"SecretFieldPrompt" = "Secret";
+"AlgorithmPickerPrompt" = "Algorithm";
+"IsEightDigitsSwitchLabel" = "Eight Digits";
+"IsTimeBasedSwitchLabel" = "Time-based";
+"TimePeriodFieldPrompt" = "Time Period";
+"CounterFieldPrompt" = "Counter";
+
+// Account Details
+
+"AccountEditorTitle" = "Account Information";
+"AccountTypeTitle" = "Type";
+"AccountTypeHOTPLabel" = "Counter-based (HOTP)";
+"AccountTypeTOTPLabel" = "Time-based (TOTP)";
+
+// QR Account Creation
+
+"QRImportSuccessTitle" = "Imported QR Code";
+"QRImportSuccessMessage" = "An account was successfully imported from the given QR code.";
+"QRImportSuccessWithIssuerMessage %@" = "An account from %@ was successfully imported from the given QR code.";
+"QRImportFailedTitle" = "Failed to Import QR Code";
+"QRImportFailedNotAnImageMessage" = "Unable to load the selected image.";
+"QRImportFailedNoQRInImageMessage" = "No QR code was detected in the provided image. Please try importing a different image.";
+"QRImportFailedInvalidQRInImageMessage" = "The QR code detected in the provided image is invalid. Please try a different image.";
+"QRScanTitle" = "Scan QR Code";
+"QRScanMessage" = "Scan a QR code from an OTP issuer to add it to Tofu.";
+"QRScanFailedTitle" = "Invalid QR Code";
+"QRScanFailedMessage" = "The scanned QR code is invalid. Please try a different QR code.";
+"QRScanCameraFailedMessage" = "Unable to access camera.\n\nDoes Tofu have permission to use your device's camera?";
+
+// Importing from URLs
+
+"URLInvalidTitle" = "Could Not Import Account";
+"URLInvalidMessage" = "The account information was not of the expected format.";
+"URLImportedTitle" = "Account Imported";
+"URLImportedMessage" = "The account was successfully imported.";
+"URLImportedMessageWithInfo %@" = "The account \"%@\" was successfully imported.";
+
+// Importing Migration Archives
+
+"MigrationDocumentReadingFailedTitle" = "Invalid Migration Archive";
+"MigrationDocumentReadingFailedMessage" = "This file doesn't appear to be a valid Tofu migration archive.";
+
+"MigrationImportEnterPasscodeTitle" = "Enter Passcode";
+"MigrationImportEnterPasscodeBody" = "Please enter the passcode used to protect this migration.";
+"MigrationImportWrongPasscodeBody" = "Incorrect passcode. Please try again.";
+
+"ReadyToImportAccountsTitle" = "Ready to Import";
+"ReadyToImportAccountsBody %@" = "You're ready import %@ account into Tofu 2!";
+"ReadyToImportAccountsBody_Plural %@" = "You're ready to import %@ accounts into Tofu 2!";
+"ReadyToImportNoImportableAccountsBody" = "There's nothing available to import!";
+
+"ImportItemAlreadyPresentLabel" = "Won't be imported (already present).";
+"ImportNoNameLabel" = "(No Name)";
+"ImportNoIssuerLabel" = "(No Issuer)";
+
+"ImportAccountsButtonTitle %@" = "Import  %@";
+
+"ImportFailedTitle" = "Import Failed";
+"ImportFailedMessage %@" = "%@ account failed to import. Please try again.";
+"ImportFailedMessage_Plural %@" = "%@ accounts failed to import. Please try again.";

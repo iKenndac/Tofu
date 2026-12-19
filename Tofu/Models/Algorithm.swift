@@ -1,11 +1,15 @@
 import Foundation
 import CommonCrypto
 
-enum Algorithm: Int32 {
+enum Algorithm: Int32, CaseIterable, Identifiable {
     case sha1 = 0
     case sha256 = 1
     case sha512 = 2
-    
+
+    var id: Int {
+        return Int(rawValue)
+    }
+
     var name: String {
         switch self {
         case .sha1: return "SHA1"
