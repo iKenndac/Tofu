@@ -73,7 +73,7 @@
 		501A8E4130B359CC006859F0 /* Account+ImageDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+ImageDatabase.swift"; sourceTree = "<group>"; };
 		506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualAccountCreationView.swift; sourceTree = "<group>"; };
 		50711F0930D5D57500BED84B /* KeychainInterface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainInterface.swift; sourceTree = "<group>"; };
-		50711FBC30D5E40600BED84B /* Tofu 2.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Tofu 2.entitlements"; sourceTree = "<group>"; };
+		50711FBC30D5E40600BED84B /* Tofu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Tofu.entitlements; sourceTree = "<group>"; };
 		5072905230B386E7001B27CC /* MainScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScene.swift; sourceTree = "<group>"; };
 		5085F0F130CDE8FA00FD763E /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		5085F0F630CDE91700FD763E /* AccountList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountList.swift; sourceTree = "<group>"; };
@@ -137,11 +137,7 @@
 				50C4569B2B2324E2009C83C6 /* Extensions */,
 				50C4569D2B232507009C83C6 /* Models */,
 				50D6A20030A356EB00FC19C3 /* Tofu Migration Import */,
-				25A81D141C500E9C008E51B9 /* Assets.xcassets */,
-				500A587A30CDAD0D006B28B6 /* beep.mp3 */,
-				25A81D191C500E9C008E51B9 /* Info.plist */,
-				50D6A20430A35E9000FC19C3 /* Localizable.strings */,
-				50711FBC30D5E40600BED84B /* Tofu 2.entitlements */,
+				5099EBF530D71F5D008E62AC /* Resources */,
 			);
 			path = Tofu;
 			sourceTree = "<group>";
@@ -177,6 +173,18 @@
 				500A581D30CDA097006B28B6 /* AccountEditorView.swift */,
 			);
 			path = SwiftUI;
+			sourceTree = "<group>";
+		};
+		5099EBF530D71F5D008E62AC /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				25A81D141C500E9C008E51B9 /* Assets.xcassets */,
+				500A587A30CDAD0D006B28B6 /* beep.mp3 */,
+				25A81D191C500E9C008E51B9 /* Info.plist */,
+				50D6A20430A35E9000FC19C3 /* Localizable.strings */,
+				50711FBC30D5E40600BED84B /* Tofu.entitlements */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		50C4569B2B2324E2009C83C6 /* Extensions */ = {
@@ -266,7 +274,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 0720;
-				LastUpgradeCheck = 2720;
+				LastUpgradeCheck = 2730;
 				ORGANIZATIONNAME = "Daniel Kennett";
 				TargetAttributes = {
 					25A81D091C500E9C008E51B9 = {
@@ -533,10 +541,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = "Tofu/Tofu 2.entitlements";
+				CODE_SIGN_ENTITLEMENTS = Tofu/Resources/Tofu.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = Z3SAA98JEE;
-				INFOPLIST_FILE = Tofu/Info.plist;
+				INFOPLIST_FILE = Tofu/Resources/Info.plist;
 				INFOPLIST_OTHER_PREPROCESSOR_FLAGS = "-traditional";
 				INFOPLIST_PREFIX_HEADER = "${BUILT_PRODUCTS_DIR}/include/TofuVersions.h";
 				INFOPLIST_PREPROCESS = YES;
@@ -560,10 +568,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = "Tofu/Tofu 2.entitlements";
+				CODE_SIGN_ENTITLEMENTS = Tofu/Resources/Tofu.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				DEVELOPMENT_TEAM = Z3SAA98JEE;
-				INFOPLIST_FILE = Tofu/Info.plist;
+				INFOPLIST_FILE = Tofu/Resources/Info.plist;
 				INFOPLIST_OTHER_PREPROCESSOR_FLAGS = "-traditional";
 				INFOPLIST_PREFIX_HEADER = "${BUILT_PRODUCTS_DIR}/include/TofuVersions.h";
 				INFOPLIST_PREPROCESS = YES;
