@@ -85,16 +85,14 @@ struct AccountList: View {
             ForEach(sourceAccounts, content: { account in
                 AccountCell(account: account, commitAccountChange: handleAccountChanged)
                     .id(account.uniqueId)
-                    .onCondition(!isSearching) {
-                        $0.swipeActions {
-                            // Setting a role of .destructive makes the row disappear as soon as it's swiped on,
-                            // which causes a glitchy presentation under the confirmation dialog. Instead, we don't
-                            // set a role and just tint the button red.
-                            Button(.deleteButtonTitle, systemImage: "trash") {
-                                pendingAccountForDeletion = account
-                            }
-                            .tint(.red)
+                    .swipeActions {
+                        // Setting a role of .destructive makes the row disappear as soon as it's swiped on,
+                        // which causes a glitchy presentation under the confirmation dialog. Instead, we don't
+                        // set a role and just tint the button red.
+                        Button(.deleteButtonTitle, systemImage: "trash") {
+                            pendingAccountForDeletion = account
                         }
+                        .tint(.red)
                     }
             })
             .onCondition(!isSearching) {
@@ -150,6 +148,11 @@ struct AccountList: View {
         .onChange(of: model.accounts) { newAccounts in
             pendingAccountForDeletion = nil // If the accounts list change, abandon any deletion operations.
             updateFilteredResults(searching: newAccounts, for: searchText)
+            if isSearching && newAccounts.isEmpty {
+                // This can happen if the user deletes the last entry while searching.
+                isSearching = false
+                searchText = ""
+            }
         }
         .onChange(of: selectedAccount) { newValue in
             // The editMode environment value doesn't work here, but this only fires when in edit mode anyway.
@@ -173,7 +176,7 @@ struct AccountList: View {
             updateFilteredResults(searching: model.accounts, for: searchText)
         }
         .toolbar {
-            if !model.accounts.isEmpty {
+            if !model.accounts.isEmpty && !isSearching {
                 EditButton()
             }
         }
