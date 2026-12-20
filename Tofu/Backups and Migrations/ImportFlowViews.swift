@@ -5,8 +5,8 @@ import SwiftUI
 
 struct ImportPasscodeEnteringView: View {
 
-    let context: MigrationImportStep.Context
-    let completionHandler: (MigrationImportStep.Action, MigrationImportStep.Context) -> Void
+    let context: ImportFlowStep.Context
+    let completionHandler: (ImportFlowStep.Action, ImportFlowStep.Context) -> Void
 
     private let dataInterop = ExternalDataInterop()
 
@@ -28,8 +28,14 @@ struct ImportPasscodeEnteringView: View {
     private func commitPasscode(_ passcode: String) {
         guard passcode.count == context.passcodeDigitCount else { return }
         do {
-            let accounts = try dataInterop.decryptAccounts(fromMigrationData: context.encryptedImportAccounts, with: passcode)
-            completionHandler(.confirm, context.withDecryptedAccounts(accounts))
+            switch context.encryptedDataType {
+            case .migration:
+                let accounts = try dataInterop.decryptAccounts(fromMigrationData: context.encryptedImportAccounts, with: passcode)
+                completionHandler(.confirm, context.withDecryptedAccounts(accounts))
+            case .backup:
+                let accounts = try dataInterop.decryptAccounts(fromBackupData: context.encryptedImportAccounts, with: passcode)
+                completionHandler(.confirm, context.withDecryptedAccounts(accounts))
+            }
         } catch {
             let impactHeavy = UIImpactFeedbackGenerator(style: .heavy)
             impactHeavy.impactOccurred()
@@ -46,12 +52,12 @@ struct ImportPasscodeEnteringView: View {
         ScrollView(.vertical) {
             VStack(alignment: .center) {
                 VStack(alignment: .center, spacing: 20.0) {
-                    Text(.migrationImportEnterPasscodeTitle)
+                    Text(.importEnterPasscodeTitle)
                         .font(.system(size: 38.0, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
 
-                    Text(.migrationImportEnterPasscodeBody)
+                    Text(.importEnterPasscodeBody)
                         .font(.system(size: 15.0))
                         .multilineTextAlignment(.center)
 
@@ -59,7 +65,7 @@ struct ImportPasscodeEnteringView: View {
                         .modifier(Shake(animatableData: failedAttempts))
 
                     if failedAttempts > 0 {
-                        Text(.migrationImportWrongPasscodeBody)
+                        Text(.importWrongPasscodeBody)
                             .font(.system(size: 15.0))
                             .multilineTextAlignment(.center)
                     }
@@ -97,8 +103,8 @@ struct ImportConfirmationView: View {
         var id: Account { return account }
     }
 
-    let context: MigrationImportStep.Context
-    let completionHandler: (MigrationImportStep.Action, MigrationImportStep.Context) -> Void
+    let context: ImportFlowStep.Context
+    let completionHandler: (ImportFlowStep.Action, ImportFlowStep.Context) -> Void
 
     @State private var candidateAccounts: [CandidateAccount] = []
     @State private var importableAccounts: [Account] = []

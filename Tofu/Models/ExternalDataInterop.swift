@@ -62,6 +62,14 @@ class ExternalDataInterop {
         return UTType(exportedAs: "org.danielkennett.twofu.backup", conformingTo: .data)
     }
 
+    /// Check if the given file appears to be a valid Tofu 1.x migration document.
+    static func appearsToBeValidBackupDocument(at url: URL) -> Bool {
+        // We can't tell *that* much without the encryption key, but we can give it a good guess.
+        guard let data = try? Data(contentsOf: url) else { return false }
+        let decodedContainer = try? JSONDecoder().decode(TofuBackup.self, from: data)
+        return (decodedContainer != nil)
+    }
+
     // Encrypt the given accounts with the given passcode in the 2.x JSON backup format.
     func encryptedBackupData(for accounts: [Account], with passcode: String) throws(ExternalDataInteropError) -> Data {
         do {

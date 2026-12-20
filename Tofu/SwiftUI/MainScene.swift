@@ -9,6 +9,7 @@ struct MainSceneDialog: Equatable, Hashable, Identifiable {
         case qrImportSuccess
         case qrImportFailed
         case failedToReadMigrationDocument
+        case failedToReadBackupDocument
         case failedToSaveToKeychain
     }
 
@@ -43,6 +44,10 @@ struct MainSceneDialog: Equatable, Hashable, Identifiable {
                                                                title: .migrationDocumentReadingFailedTitle,
                                                                message: .migrationDocumentReadingFailedMessage)
 
+    static let failedToReadBackupDocument = MainSceneDialog(id: .failedToReadBackupDocument,
+                                                            title: .backupDocumentReadingFailedTitle,
+                                                            message: .backupDocumentReadingFailedMessage)
+
     static let failedToSaveToKeychain = MainSceneDialog(id: .failedToSaveToKeychain,
                                                         title: .failedToSaveAccountTitle,
                                                         message: .failedToSaveAccountMessage)
@@ -53,24 +58,15 @@ struct MainScene: View {
 
     @StateObject private var model: AppModel = .shared
 
-    private struct DataImportContext: Identifiable, Hashable, Equatable {
-        enum DataType: Hashable, Equatable {
-            case migration
-            case backup
-        }
-        let scopedUrl: SecurityScopedURL
-        let data: Data
-        let type: DataType
-        var id: DataImportContext { return self }
-    }
-
     @State private var showingQRScanningSheet: Bool = false
     @State private var showingQRImportSheet: Bool = false
     @State private var importedQRImage: PhotosPickerItem? = nil
     @State private var showingManualAccountAddSheet: Bool = false
     @State private var showingAccountEditorSheet: Account? = nil
     @State private var displayedDialog: MainSceneDialog? = nil
-    @State private var importingMigrationData: DataImportContext? = nil
+    @State private var importingData: DataImportContext? = nil
+    @State private var showingBackupExportSheet: Bool = false
+    @State private var showingBackupFilePickerSheet: Bool = false
 
     private func displayQRScanner() {
         if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
@@ -115,7 +111,19 @@ struct MainScene: View {
                 return
             }
 
-            importingMigrationData = .init(scopedUrl: scopedUrl, data: data, type: .migration)
+            importingData = .init(scopedUrl: scopedUrl, data: data, type: .migration)
+            return
+        }
+
+        if url.isFileURL, url.pathExtension == "tofubackup" {
+            guard let scopedUrl = try? SecurityScopedURL(accessingSystemProvidedURL: url),
+                  ExternalDataInterop.appearsToBeValidBackupDocument(at: scopedUrl.url),
+                  let data = try? Data(contentsOf: scopedUrl.url) else {
+                displayedDialog = .failedToReadBackupDocument
+                return
+            }
+
+            importingData = .init(scopedUrl: scopedUrl, data: data, type: .backup)
             return
         }
 
@@ -155,6 +163,16 @@ struct MainScene: View {
             .environmentObject(model)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
+                    Menu(.settingsMenuItemTitle, systemImage: "gear") {
+                        Button(action: { showingBackupFilePickerSheet = true }) {
+                            Label(.importBackupMenuItemTitle, systemImage: "arrow.down.doc")
+                        }
+                        Button(action: { showingBackupExportSheet = true }) {
+                            Label(.createBackupMenuItemTitle, systemImage: "arrow.up.doc")
+                        }
+                    }
+                }
+                ToolbarItem(placement: .primaryAction) {
                     Menu(.addAccountMenuTitle, systemImage: "plus") {
                         Button(action: displayQRScanner) {
                             Label(.scanQRCodeMenuTitle, systemImage: "qrcode.viewfinder")
@@ -180,9 +198,10 @@ struct MainScene: View {
                 handleAccountChanged($0)
             })
         })
-        .sheet(item: $importingMigrationData) { importContext in
-            let startStep = MigrationImportStep.collectPasscode(for: importContext.data, existingAccounts: model.accounts)
-            let flowCoordinator = FlowCoordinator<MigrationImportStep>(initialStep: startStep) { id, action, context in
+        .sheet(item: $importingData) { importContext in
+            let startStep = ImportFlowStep.collectPasscode(for: importContext.data, of: importContext.type,
+                                                           existingAccounts: model.accounts)
+            let flowCoordinator = FlowCoordinator<ImportFlowStep>(initialStep: startStep) { id, action, context in
                 // We can get URLs from the Inbox directory. Those should be deleted when we're done with them.
                 if importContext.scopedUrl.url.isInAppInbox {
                     try? FileManager.default.removeItem(at: importContext.scopedUrl.url)
@@ -194,7 +213,16 @@ struct MainScene: View {
                     // ^ TODO: I think this'll fail since we're still displaying the sheet.
                 }
 
-                importingMigrationData = nil
+                importingData = nil
+            }
+
+            flowCoordinator
+                .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: $showingBackupExportSheet) {
+            let startStep = ExportFlowStep.intro(with: model.accounts)
+            let flowCoordinator = FlowCoordinator<ExportFlowStep>(initialStep: startStep) { id, action, context in
+                showingBackupExportSheet = false
             }
 
             flowCoordinator
@@ -218,6 +246,16 @@ struct MainScene: View {
         .onOpenURL { url in
             handleIncomingUrl(url)
         }
+        .fileImporter(isPresented: $showingBackupFilePickerSheet,
+                      allowedContentTypes: [ExternalDataInterop.backupDocumentType, ExternalDataInterop.migrationDocumentType],
+                      onCompletion: { result in
+            switch result {
+            case .success(let url):
+                handleIncomingUrl(url)
+            case .failure(let error):
+                NSLog("\(error)")
+            }
+        })
     }
 }
 
