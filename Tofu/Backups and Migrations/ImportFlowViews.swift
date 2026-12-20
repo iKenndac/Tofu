@@ -28,7 +28,7 @@ struct ImportPasscodeEnteringView: View {
     private func commitPasscode(_ passcode: String) {
         guard passcode.count == context.passcodeDigitCount else { return }
         do {
-            let accounts = try dataInterop.decryptAccounts(from: context.encryptedImportAccounts, with: passcode)
+            let accounts = try dataInterop.decryptAccounts(fromMigrationData: context.encryptedImportAccounts, with: passcode)
             completionHandler(.confirm, context.withDecryptedAccounts(accounts))
         } catch {
             let impactHeavy = UIImpactFeedbackGenerator(style: .heavy)

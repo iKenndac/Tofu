@@ -117,7 +117,6 @@ fileprivate let tofuKeychainGroupName: String = "Z3SAA98JEE.org.danielkennett.tw
             }
         }
 
-        insertedAccounts.forEach({ $0.noteWasPersisted() })
         accounts.append(contentsOf: insertedAccounts)
         persistManualSortOrder(of: accounts)
         if didEncounterError { throw .keychainWriteFailure }
@@ -126,7 +125,6 @@ fileprivate let tofuKeychainGroupName: String = "Z3SAA98JEE.org.danielkennett.tw
     func insertNewAccount(_ account: Account) throws(ModelError) {
         do { try KeychainInterface.createPassword(account, in: tofuServiceName, group: tofuKeychainGroupName) }
         catch { throw .keychainWriteFailure }
-        account.noteWasPersisted()
         accounts.append(account)
         persistManualSortOrder(of: accounts)
     }
@@ -134,7 +132,6 @@ fileprivate let tofuKeychainGroupName: String = "Z3SAA98JEE.org.danielkennett.tw
     func persistUpdatedAccount(_ account: Account) throws(ModelError) {
         do { try KeychainInterface.updatePassword(account, in: tofuServiceName, group: tofuKeychainGroupName) }
         catch { throw .keychainWriteFailure }
-        account.noteWasPersisted()
         persistManualSortOrder(of: accounts)
         AccountCellUpdateSignal.shared.sendManualSignal()
         // TODO: ^ This is pretty awkward - we should update `Account` to be Observable etc.

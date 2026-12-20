@@ -54,8 +54,13 @@ struct MainScene: View {
     @StateObject private var model: AppModel = .shared
 
     private struct DataImportContext: Identifiable, Hashable, Equatable {
+        enum DataType: Hashable, Equatable {
+            case migration
+            case backup
+        }
         let scopedUrl: SecurityScopedURL
         let data: Data
+        let type: DataType
         var id: DataImportContext { return self }
     }
 
@@ -110,7 +115,7 @@ struct MainScene: View {
                 return
             }
 
-            importingMigrationData = .init(scopedUrl: scopedUrl, data: data)
+            importingMigrationData = .init(scopedUrl: scopedUrl, data: data, type: .migration)
             return
         }
 
