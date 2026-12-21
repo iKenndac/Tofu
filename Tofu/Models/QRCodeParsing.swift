@@ -42,7 +42,10 @@ struct QRCodeScanning {
         }
 
         guard let ciImage = CIImage(data: data) else { throw .imageLoadFailed }
+        return try parseQRImage(ciImage)
+    }
 
+    static func parseQRImage(_ ciImage: CIImage) throws(Failure) -> Account {
         let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil,
                                   options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
 
@@ -57,5 +60,4 @@ struct QRCodeScanning {
 
         return account
     }
-
 }

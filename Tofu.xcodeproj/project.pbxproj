@@ -38,6 +38,7 @@
 		50D6A22D30A360EE00FC19C3 /* ImportFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A22B30A360EB00FC19C3 /* ImportFlowViews.swift */; };
 		50D6A23730A3616600FC19C3 /* SwiftUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A23630A3616600FC19C3 /* SwiftUI.swift */; };
 		50D6A23B30A3617600FC19C3 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A23A30A3617600FC19C3 /* ButtonStyles.swift */; };
+		EB39DC5030D98A300053BAD3 /* QRCodeGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB39DC4E30D98A270053BAD3 /* QRCodeGenerator.swift */; };
 		EB61B64D25D2BE15000B1735 /* UIViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB61B64C25D2BE15000B1735 /* UIViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -89,6 +90,7 @@
 		50D6A22B30A360EB00FC19C3 /* ImportFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportFlowViews.swift; sourceTree = "<group>"; };
 		50D6A23630A3616600FC19C3 /* SwiftUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUI.swift; sourceTree = "<group>"; };
 		50D6A23A30A3617600FC19C3 /* ButtonStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonStyles.swift; sourceTree = "<group>"; };
+		EB39DC4E30D98A270053BAD3 /* QRCodeGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeGenerator.swift; sourceTree = "<group>"; };
 		EB61B64C25D2BE15000B1735 /* UIViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -203,6 +205,7 @@
 		50C4569D2B232507009C83C6 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				EB39DC4E30D98A270053BAD3 /* QRCodeGenerator.swift */,
 				50A9665530BF69C50047D149 /* AppModel.swift */,
 				50A9668530BF72A20047D149 /* QRCodeParsing.swift */,
 				25A81D421C5176F0008E51B9 /* Account.swift */,
@@ -383,6 +386,7 @@
 				50A9665730BF69CA0047D149 /* AppModel.swift in Sources */,
 				5085F0F730CDE91900FD763E /* AccountList.swift in Sources */,
 				25A81D431C5176F0008E51B9 /* Account.swift in Sources */,
+				EB39DC5030D98A300053BAD3 /* QRCodeGenerator.swift in Sources */,
 				50C456A12B2325A0009C83C6 /* ExternalDataInterop.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

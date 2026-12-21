@@ -1,3 +1,4 @@
+import CoreImage
 import XCTest
 @testable import Tofu
 
@@ -160,4 +161,19 @@ class AccountTests: XCTestCase {
         XCTAssertEqual(account.password.counter, 42)
     }
 
+    func testQRCodeGeneration() throws {
+        let account = Account()
+        account.name = "alice.example.com"
+        account.issuer = "Example"
+        account.password.secret = Data("foobar".utf8)
+        account.password.timeBased = true
+
+        let url = try XCTUnwrap(account.otpAuthURL)
+        let image = try XCTUnwrap(QRCodeGenerator.image(for: url))
+        let imported = try QRCodeScanning.parseQRImage(image)
+
+        XCTAssertEqual(imported.name, account.name)
+        XCTAssertEqual(imported.issuer, account.issuer)
+        XCTAssertEqual(imported.password, account.password)
+    }
 }
