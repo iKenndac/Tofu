@@ -65,4 +65,21 @@ class DataTests: XCTestCase {
         XCTAssertEqual(sourceAccounts, decryptedAccounts)
         XCTAssertThrowsError(try interop.decryptAccounts(from: encryptedAccounts, with: "87654321"))
     }
+
+    func testBase32EncodedString() {
+        let examples: [(decoded: String, encoded: String)] = [
+            ("", ""),
+            ("f", "MY"),
+            ("fo", "MZXQ"),
+            ("foo", "MZXW6"),
+            ("foob", "MZXW6YQ"),
+            ("fooba", "MZXW6YTB"),
+            ("foobar", "MZXW6YTBOI"),
+        ]
+
+        for example in examples {
+            let data = Data(example.decoded.utf8)
+            XCTAssertEqual(data.base32EncodedString(), example.encoded)
+        }
+    }
 }
