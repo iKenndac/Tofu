@@ -19,8 +19,9 @@
 "VisitGitHubButtonTitle" = "Visit Tofu on GitHub";
 "VisitGitHubFooter" = "You can give feedback, report bugs, and submit feature requests at Tofu's project on GitHub.";
 
-"ImportBackupButtonTitle" = "Import Backup…";
+"ImportBackupButtonTitle" = "Restore from Backup…";
 "CreateBackupButtonTitle" = "Create Backup…";
+"BackupSectionFooter" = "Backups can be used to safekeep your accounts or to migrate to another device.";
 
 "CreateBackupAuthenticationReason" = "To create a backup, please authenticate.";
 "AuthenticationFailedAlertTitle" = "Device Authentication Required";
@@ -110,20 +111,20 @@
 "ImportEnterPasscodeBody" = "Please enter the passcode used to protect this backup.";
 "ImportWrongPasscodeBody" = "Incorrect passcode. Please try again.";
 
-"ReadyToImportAccountsTitle" = "Ready to Import";
-"ReadyToImportAccountsBody %@" = "You're ready import %@ account into Tofu!";
-"ReadyToImportAccountsBody_Plural %@" = "You're ready to import %@ accounts into Tofu!";
-"ReadyToImportNoImportableAccountsBody" = "There's nothing available to import!";
+"ReadyToImportAccountsTitle" = "Ready to Restore";
+"ReadyToImportAccountsBody %@" = "You're ready restore %@ account into Tofu!";
+"ReadyToImportAccountsBody_Plural %@" = "You're ready to restore %@ accounts into Tofu!";
+"ReadyToImportNoImportableAccountsBody" = "There's nothing available to restore!";
 
-"ImportItemAlreadyPresentLabel" = "Won't be imported (already present).";
+"ImportItemAlreadyPresentLabel" = "Won't be restored (already present).";
 "ImportNoNameLabel" = "(No Name)";
 "ImportNoIssuerLabel" = "(No Issuer)";
 
-"ImportAccountsButtonTitle %@" = "Import  %@";
+"ImportAccountsButtonTitle %@" = "Restore  %@";
 
-"ImportFailedTitle" = "Import Failed";
-"ImportFailedMessage %@" = "%@ account failed to import. Please try again.";
-"ImportFailedMessage_Plural %@" = "%@ accounts failed to import. Please try again.";
+"ImportFailedTitle" = "Restore Failed";
+"ImportFailedMessage %@" = "%@ account failed to restore. Please try again.";
+"ImportFailedMessage_Plural %@" = "%@ accounts failed to restore. Please try again.";
 
 // Exporting Backup Files
 

@@ -76,10 +76,12 @@ struct SettingsView: View {
                     .padding(.vertical, 6.0)
                 }
 
-                Section {
+                Section(content: {
                     Button(.createBackupButtonTitle, systemImage: "arrow.up.doc", action: createBackup)
                     Button(.importBackupButtonTitle, systemImage: "arrow.down.doc", action: importBackup)
-                }
+                }, footer: {
+                    Text(.backupSectionFooter)
+                })
 
                 Section(content: {
                     Button(.visitGitHubButtonTitle, systemImage: "safari", action: openGitHub)
