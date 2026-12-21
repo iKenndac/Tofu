@@ -32,6 +32,7 @@
 		508F990A30D81724003B4D0C /* DataImportContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F990930D81724003B4D0C /* DataImportContext.swift */; };
 		508F992630D81D1F003B4D0C /* ExportFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F992530D81D1F003B4D0C /* ExportFlowViews.swift */; };
 		508F992730D81D1F003B4D0C /* ExportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F992430D81D1F003B4D0C /* ExportFlow.swift */; };
+		50A3A84A30D9A85A00ED2E54 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A3A84830D9A85600ED2E54 /* SettingsView.swift */; };
 		50A9665730BF69CA0047D149 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9665530BF69C50047D149 /* AppModel.swift */; };
 		50A9668730BF72A50047D149 /* QRCodeParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9668530BF72A20047D149 /* QRCodeParsing.swift */; };
 		50B03ABF30CEE44000D1BBE1 /* SecurityScopedURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */; };
@@ -87,6 +88,7 @@
 		508F990930D81724003B4D0C /* DataImportContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataImportContext.swift; sourceTree = "<group>"; };
 		508F992430D81D1F003B4D0C /* ExportFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFlow.swift; sourceTree = "<group>"; };
 		508F992530D81D1F003B4D0C /* ExportFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFlowViews.swift; sourceTree = "<group>"; };
+		50A3A84830D9A85600ED2E54 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		50A9665530BF69C50047D149 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		50A9668530BF72A20047D149 /* QRCodeParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeParsing.swift; sourceTree = "<group>"; };
 		50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedURL.swift; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 				501A8DC830B34ADE006859F0 /* AccountCell.swift */,
 				506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */,
 				500A581D30CDA097006B28B6 /* AccountEditorView.swift */,
+				50A3A84830D9A85600ED2E54 /* SettingsView.swift */,
 			);
 			path = SwiftUI;
 			sourceTree = "<group>";
@@ -406,6 +409,7 @@
 				25A81D3C1C502755008E51B9 /* LegacyKeychain.swift in Sources */,
 				500A589A30CDB08B006B28B6 /* QRScannerView.swift in Sources */,
 				50D6A23B30A3617600FC19C3 /* ButtonStyles.swift in Sources */,
+				50A3A84A30D9A85A00ED2E54 /* SettingsView.swift in Sources */,
 				50A9665730BF69CA0047D149 /* AppModel.swift in Sources */,
 				5085F0F730CDE91900FD763E /* AccountList.swift in Sources */,
 				25A81D431C5176F0008E51B9 /* Account.swift in Sources */,

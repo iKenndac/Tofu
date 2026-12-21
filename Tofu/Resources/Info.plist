@@ -140,6 +140,8 @@
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Tofu uses Face ID to authenticate the owner of this device when performing certain operations.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 </dict>

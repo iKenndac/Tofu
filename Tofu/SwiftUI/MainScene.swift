@@ -67,6 +67,7 @@ struct MainScene: View {
     @State private var importingData: DataImportContext? = nil
     @State private var showingBackupExportSheet: Bool = false
     @State private var showingBackupFilePickerSheet: Bool = false
+    @State private var showingSettings: Bool = false
 
     private func displayQRScanner() {
         if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
@@ -163,14 +164,7 @@ struct MainScene: View {
             .environmentObject(model)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Menu(.settingsMenuItemTitle, systemImage: "gear") {
-                        Button(action: { showingBackupFilePickerSheet = true }) {
-                            Label(.importBackupMenuItemTitle, systemImage: "arrow.down.doc")
-                        }
-                        Button(action: { showingBackupExportSheet = true }) {
-                            Label(.createBackupMenuItemTitle, systemImage: "arrow.up.doc")
-                        }
-                    }
+                    Button(.settingsButtonTitle, systemImage: "gear", action: { showingSettings = true })
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Menu(.addAccountMenuTitle, systemImage: "plus") {
@@ -235,6 +229,15 @@ struct MainScene: View {
         }
         .sheet(isPresented: $showingQRScanningSheet, content: {
             QRScannerView(accountScannedHandler: { ingestCreatedAccount($0) })
+        })
+        .sheet(isPresented: $showingSettings, content: {
+            SettingsView(triggerAction: { action in
+                showingSettings = false
+                switch action {
+                case .createBackup: showingBackupExportSheet = true
+                case .importBackup: showingBackupFilePickerSheet = true
+                }
+            })
         })
         .photosPicker(isPresented: $showingQRImportSheet, selection: $importedQRImage,
                       matching: .any(of: [.images, .screenshots]))

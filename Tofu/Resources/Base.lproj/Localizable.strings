@@ -6,7 +6,25 @@
 "AddButtonTitle" = "Add";
 "DeleteButtonTitle" = "Delete";
 "CopyMenuItemTitle" = "Copy";
-"SettingsMenuItemTitle" = "Settings";
+"SettingsButtonTitle" = "Settings";
+"DoneButtonTitle" = "Done";
+
+// Settings
+
+"SettingsTitle" = "Settings";
+
+"AppName" = "Tofu";
+"AppVersionFormatter %@ %@" = "Version %@ (%@)";
+
+"VisitGitHubButtonTitle" = "Visit Tofu on GitHub";
+"VisitGitHubFooter" = "You can give feedback, report bugs, and submit feature requests at Tofu's project on GitHub.";
+
+"ImportBackupButtonTitle" = "Import Backup…";
+"CreateBackupButtonTitle" = "Create Backup…";
+
+"CreateBackupAuthenticationReason" = "To create a backup, please authenticate.";
+"AuthenticationFailedAlertTitle" = "Device Authentication Required";
+"AuthenticationFailedAlertMessage" = "In order to create a backup, Tofu must be able to authenticate with the owner of this device.";
 
 // Accounts
 
@@ -82,8 +100,6 @@
 
 // Importing Migration/Backup Files
 
-"ImportBackupMenuItemTitle" = "Import Backup…";
-
 "MigrationDocumentReadingFailedTitle" = "Invalid Migration Archive";
 "MigrationDocumentReadingFailedMessage" = "This file doesn't appear to be a valid Tofu migration archive.";
 
@@ -111,7 +127,6 @@
 
 // Exporting Backup Files
 
-"CreateBackupMenuItemTitle" = "Create Backup…";
 "SaveBackupButtonTitle %@" = "Save Backup File  %@";
 
 "ExportIntroTitle" = "Create Backup";
