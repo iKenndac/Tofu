@@ -6,6 +6,26 @@
 "AddButtonTitle" = "Add";
 "DeleteButtonTitle" = "Delete";
 "CopyMenuItemTitle" = "Copy";
+"SettingsButtonTitle" = "Settings";
+"DoneButtonTitle" = "Done";
+
+// Settings
+
+"SettingsTitle" = "Settings";
+
+"AppName" = "Tofu";
+"AppVersionFormatter %@ %@" = "Version %@ (%@)";
+
+"VisitGitHubButtonTitle" = "Visit Tofu on GitHub";
+"VisitGitHubFooter" = "You can give feedback, report bugs, and submit feature requests at Tofu's project on GitHub.";
+
+"ImportBackupButtonTitle" = "Restore from Backup…";
+"CreateBackupButtonTitle" = "Create Backup…";
+"BackupSectionFooter" = "Backups can be used to safekeep your accounts or to migrate to another device.";
+
+"CreateBackupAuthenticationReason" = "To create a backup, please authenticate.";
+"AuthenticationFailedAlertTitle" = "Device Authentication Required";
+"AuthenticationFailedAlertMessage" = "In order to create a backup, Tofu must be able to authenticate with the owner of this device.";
 
 // Accounts
 
@@ -79,26 +99,59 @@
 "URLImportedMessage" = "The account was successfully imported.";
 "URLImportedMessageWithInfo %@" = "The account \"%@\" was successfully imported.";
 
-// Importing Migration Archives
+// Importing Migration/Backup Files
 
 "MigrationDocumentReadingFailedTitle" = "Invalid Migration Archive";
 "MigrationDocumentReadingFailedMessage" = "This file doesn't appear to be a valid Tofu migration archive.";
 
-"MigrationImportEnterPasscodeTitle" = "Enter Passcode";
-"MigrationImportEnterPasscodeBody" = "Please enter the passcode used to protect this migration.";
-"MigrationImportWrongPasscodeBody" = "Incorrect passcode. Please try again.";
+"BackupDocumentReadingFailedTitle" = "Invalid Backup";
+"BackupDocumentReadingFailedMessage" = "This file doesn't appear to be a valid Tofu backup.";
 
-"ReadyToImportAccountsTitle" = "Ready to Import";
-"ReadyToImportAccountsBody %@" = "You're ready import %@ account into Tofu 2!";
-"ReadyToImportAccountsBody_Plural %@" = "You're ready to import %@ accounts into Tofu 2!";
-"ReadyToImportNoImportableAccountsBody" = "There's nothing available to import!";
+"ImportEnterPasscodeTitle" = "Enter Passcode";
+"ImportEnterPasscodeBody" = "Please enter the passcode used to protect this backup.";
+"ImportWrongPasscodeBody" = "Incorrect passcode. Please try again.";
 
-"ImportItemAlreadyPresentLabel" = "Won't be imported (already present).";
+"ReadyToImportAccountsTitle" = "Ready to Restore";
+"ReadyToImportAccountsBody %@" = "You're ready restore %@ account into Tofu!";
+"ReadyToImportAccountsBody_Plural %@" = "You're ready to restore %@ accounts into Tofu!";
+"ReadyToImportNoImportableAccountsBody" = "There's nothing available to restore!";
+
+"ImportItemAlreadyPresentLabel" = "Won't be restored (already present).";
 "ImportNoNameLabel" = "(No Name)";
 "ImportNoIssuerLabel" = "(No Issuer)";
 
-"ImportAccountsButtonTitle %@" = "Import  %@";
+"ImportAccountsButtonTitle %@" = "Restore  %@";
 
-"ImportFailedTitle" = "Import Failed";
-"ImportFailedMessage %@" = "%@ account failed to import. Please try again.";
-"ImportFailedMessage_Plural %@" = "%@ accounts failed to import. Please try again.";
+"ImportFailedTitle" = "Restore Failed";
+"ImportFailedMessage %@" = "%@ account failed to restore. Please try again.";
+"ImportFailedMessage_Plural %@" = "%@ accounts failed to restore. Please try again.";
+
+// Exporting Backup Files
+
+"SaveBackupButtonTitle %@" = "Save Backup File  %@";
+"BackupFileName" = "Tofu Backup";
+"BackupFileNameWithDateStamp %@" = "Tofu Backup (%@)";
+
+"ExportIntroTitle" = "Create Backup";
+"ExportIntroBody" = "For safekeeping, or for migrating to a new device, Tofu can create a backup file encrypted with a six-digit passcode.\n\n**WARNING:** We **strongly** recommend storing your backup in a secure, encrypted location such as a password manager.";
+"ExportIntroNoAccountsBody" = "There are no accounts to back up!";
+"ExportIntroContinueButtonTitle" = "Create Backup";
+
+"ExportEnterPasscodeTitle" = "Enter Passcode";
+"ExportConfirmPasscodeTitle" = "Confirm Passcode";
+"ExportEnterPasscodeBody" = "This passcode will be used to encrypt your account information. You'll need to enter it again when restoring your backup.\n\n**WARNING:** We **strongly** recommend storing your backup in a secure, encrypted location such as a password manager.";
+"ExportPasscodesDifferentBody" = "Passcodes didn't match. Please try again.";
+
+"ExportInsecurePasscodeWarningTitle" = "Insecure Passcode";
+"ExportInsecurePasscodeWarningBody" = "This passcode is very insecure. Please consider entering a more secure passcode.";
+
+"ExportReadyToSaveTitle" = "Ready to Save";
+"ExportReadyToSaveBody %@" = "You're now ready to back up %@ account.";
+"ExportReadyToSaveBody_Plural %@" = "You're now ready to back up %@ accounts.";
+
+"ExportEncryptionFailedTitle" = "Failed to Encrypt Data";
+"ExportEncryptionFailedMessage" = "Received an error when encrypting your accounts.";
+
+"ExportDocumentHandlingFailedTitle" = "Failed to Migrate Accounts";
+"ExportDocumentHandlingFailedMessage" = "The system indicated that the save process was not handled successfully.";
+

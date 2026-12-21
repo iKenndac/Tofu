@@ -27,6 +27,12 @@
 		5072905430B386F1001B27CC /* MainScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5072905230B386E7001B27CC /* MainScene.swift */; };
 		5085F0F230CDE8FB00FD763E /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5085F0F130CDE8FA00FD763E /* App.swift */; };
 		5085F0F730CDE91900FD763E /* AccountList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5085F0F630CDE91700FD763E /* AccountList.swift */; };
+		508F987130D806B9003B4D0C /* BackupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F986F30D806B7003B4D0C /* BackupModel.swift */; };
+		508F987B30D80897003B4D0C /* TofuMigrationEncryptedAccountContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F987930D8088F003B4D0C /* TofuMigrationEncryptedAccountContainer.swift */; };
+		508F990A30D81724003B4D0C /* DataImportContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F990930D81724003B4D0C /* DataImportContext.swift */; };
+		508F992630D81D1F003B4D0C /* ExportFlowViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F992530D81D1F003B4D0C /* ExportFlowViews.swift */; };
+		508F992730D81D1F003B4D0C /* ExportFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508F992430D81D1F003B4D0C /* ExportFlow.swift */; };
+		50A3A84A30D9A85A00ED2E54 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A3A84830D9A85600ED2E54 /* SettingsView.swift */; };
 		50A9665730BF69CA0047D149 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9665530BF69C50047D149 /* AppModel.swift */; };
 		50A9668730BF72A50047D149 /* QRCodeParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9668530BF72A20047D149 /* QRCodeParsing.swift */; };
 		50B03ABF30CEE44000D1BBE1 /* SecurityScopedURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */; };
@@ -77,6 +83,12 @@
 		5072905230B386E7001B27CC /* MainScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScene.swift; sourceTree = "<group>"; };
 		5085F0F130CDE8FA00FD763E /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		5085F0F630CDE91700FD763E /* AccountList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountList.swift; sourceTree = "<group>"; };
+		508F986F30D806B7003B4D0C /* BackupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupModel.swift; sourceTree = "<group>"; };
+		508F987930D8088F003B4D0C /* TofuMigrationEncryptedAccountContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TofuMigrationEncryptedAccountContainer.swift; sourceTree = "<group>"; };
+		508F990930D81724003B4D0C /* DataImportContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataImportContext.swift; sourceTree = "<group>"; };
+		508F992430D81D1F003B4D0C /* ExportFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFlow.swift; sourceTree = "<group>"; };
+		508F992530D81D1F003B4D0C /* ExportFlowViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportFlowViews.swift; sourceTree = "<group>"; };
+		50A3A84830D9A85600ED2E54 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		50A9665530BF69C50047D149 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		50A9668530BF72A20047D149 /* QRCodeParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeParsing.swift; sourceTree = "<group>"; };
 		50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedURL.swift; sourceTree = "<group>"; };
@@ -136,7 +148,7 @@
 				500A586830CDABA9006B28B6 /* UIKit */,
 				50C4569B2B2324E2009C83C6 /* Extensions */,
 				50C4569D2B232507009C83C6 /* Models */,
-				50D6A20030A356EB00FC19C3 /* Tofu Migration Import */,
+				50D6A20030A356EB00FC19C3 /* Backups and Migrations */,
 				5099EBF530D71F5D008E62AC /* Resources */,
 			);
 			path = Tofu;
@@ -171,8 +183,19 @@
 				501A8DC830B34ADE006859F0 /* AccountCell.swift */,
 				506C3D6630BCA20900EB8EAA /* ManualAccountCreationView.swift */,
 				500A581D30CDA097006B28B6 /* AccountEditorView.swift */,
+				50A3A84830D9A85600ED2E54 /* SettingsView.swift */,
 			);
 			path = SwiftUI;
+			sourceTree = "<group>";
+		};
+		508F98FF30D8164B003B4D0C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				508F990930D81724003B4D0C /* DataImportContext.swift */,
+				508F987930D8088F003B4D0C /* TofuMigrationEncryptedAccountContainer.swift */,
+				508F986F30D806B7003B4D0C /* BackupModel.swift */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 		5099EBF530D71F5D008E62AC /* Resources */ = {
@@ -217,13 +240,16 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		50D6A20030A356EB00FC19C3 /* Tofu Migration Import */ = {
+		50D6A20030A356EB00FC19C3 /* Backups and Migrations */ = {
 			isa = PBXGroup;
 			children = (
+				508F98FF30D8164B003B4D0C /* Models */,
 				50D6A20130A3570600FC19C3 /* ImportFlow.swift */,
 				50D6A22B30A360EB00FC19C3 /* ImportFlowViews.swift */,
+				508F992430D81D1F003B4D0C /* ExportFlow.swift */,
+				508F992530D81D1F003B4D0C /* ExportFlowViews.swift */,
 			);
-			path = "Tofu Migration Import";
+			path = "Backups and Migrations";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -359,6 +385,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				500A581F30CDA09B006B28B6 /* AccountEditorView.swift in Sources */,
+				508F992630D81D1F003B4D0C /* ExportFlowViews.swift in Sources */,
+				508F992730D81D1F003B4D0C /* ExportFlow.swift in Sources */,
 				50711F0A30D5D57500BED84B /* KeychainInterface.swift in Sources */,
 				5072905430B386F1001B27CC /* MainScene.swift in Sources */,
 				EB61B64D25D2BE15000B1735 /* UIViewController.swift in Sources */,
@@ -370,6 +398,7 @@
 				2506E6E51C6F9A5A00E694D3 /* Algorithm.swift in Sources */,
 				50D6A23730A3616600FC19C3 /* SwiftUI.swift in Sources */,
 				50B03ABF30CEE44000D1BBE1 /* SecurityScopedURL.swift in Sources */,
+				508F987B30D80897003B4D0C /* TofuMigrationEncryptedAccountContainer.swift in Sources */,
 				50D6A22D30A360EE00FC19C3 /* ImportFlowViews.swift in Sources */,
 				5085F0F230CDE8FB00FD763E /* App.swift in Sources */,
 				2506E6E31C6F83AE00E694D3 /* Password.swift in Sources */,
@@ -380,9 +409,12 @@
 				25A81D3C1C502755008E51B9 /* LegacyKeychain.swift in Sources */,
 				500A589A30CDB08B006B28B6 /* QRScannerView.swift in Sources */,
 				50D6A23B30A3617600FC19C3 /* ButtonStyles.swift in Sources */,
+				50A3A84A30D9A85A00ED2E54 /* SettingsView.swift in Sources */,
 				50A9665730BF69CA0047D149 /* AppModel.swift in Sources */,
 				5085F0F730CDE91900FD763E /* AccountList.swift in Sources */,
 				25A81D431C5176F0008E51B9 /* Account.swift in Sources */,
+				508F987130D806B9003B4D0C /* BackupModel.swift in Sources */,
+				508F990A30D81724003B4D0C /* DataImportContext.swift in Sources */,
 				50C456A12B2325A0009C83C6 /* ExternalDataInterop.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
