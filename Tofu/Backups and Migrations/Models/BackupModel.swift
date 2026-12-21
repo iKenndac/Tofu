@@ -8,7 +8,13 @@ struct TofuBackup: Codable {
         case v1 = 1
     }
 
+    enum Encryption: Int, Codable {
+        // AES-GCM with a 256-bit encryption key derived with PBKDF2 with the SHA256 pseudo-random algorithm.
+        case aesGCMWithSalted256BitSHAPBKDF2DerivedKey = 0
+    }
+
     let version: BackupVersion
+    let encryption: Encryption
 
     let rounds: Int
     let salt: Data
@@ -18,6 +24,7 @@ struct TofuBackup: Codable {
     /// using sensible defaults for it. If a salt is needed, it'll be randomly generated.
     init(encrypting unEncryptedData: Data, password: String) throws(ExternalDataInteropError) {
         self.version = .v1
+        self.encryption = .aesGCMWithSalted256BitSHAPBKDF2DerivedKey
 
         // 600k figure from https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2
         self.rounds = 600_000
