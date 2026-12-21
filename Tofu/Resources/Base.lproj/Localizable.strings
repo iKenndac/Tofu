@@ -28,6 +28,8 @@
 "FailedToSaveAccountTitle" = "Failed To Save Account";
 "FailedToSaveAccountMessage" = "An error occurred when attempting to write your accounts to the system Keychain. This is likely to lead to data loss - please reboot your device as soon as possible.";
 
+"QRCodeAuthenticationReason" = "Authenticate to show this account’s QR code.";
+
 // Add Account Menu
 
 "AddAccountMenuTitle" = "Add Account";
