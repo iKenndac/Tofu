@@ -128,6 +128,8 @@
 // Exporting Backup Files
 
 "SaveBackupButtonTitle %@" = "Save Backup File  %@";
+"BackupFileName" = "Tofu Backup";
+"BackupFileNameWithDateStamp %@" = "Tofu Backup (%@)";
 
 "ExportIntroTitle" = "Create Backup";
 "ExportIntroBody" = "For safekeeping, or for migrating to a new device, Tofu can create a backup file encrypted with a six-digit passcode.\n\n**WARNING:** We **strongly** recommend storing your backup in a secure, encrypted location such as a password manager.";

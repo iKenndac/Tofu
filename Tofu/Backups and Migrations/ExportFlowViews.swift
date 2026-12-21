@@ -226,7 +226,15 @@ struct ExportSaveFileView: View {
         do {
             let parent = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
             try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
-            let fileUrl = parent.appending(path: "Tofu Backup.tofubackup", directoryHint: .notDirectory)
+
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd HH-mm"
+
+            let formattedNow = formatter.string(from: .now)
+
+            let fileName = Localizable.backupFileNameWithDateStamp(formatValue: formattedNow)
+            let fileUrl = parent.appending(path: "\(fileName).tofubackup", directoryHint: .notDirectory)
             try exportData.write(to: fileUrl)
             exportingDocumentUrl = fileUrl
         } catch {
