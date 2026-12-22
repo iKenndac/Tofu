@@ -40,6 +40,7 @@
 		50D6A23B30A3617600FC19C3 /* ButtonStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A23A30A3617600FC19C3 /* ButtonStyles.swift */; };
 		EB39DC5030D98A300053BAD3 /* QRCodeGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB39DC4E30D98A270053BAD3 /* QRCodeGenerator.swift */; };
 		EB39DC5430D98B1E0053BAD3 /* Authentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB39DC5230D98B1C0053BAD3 /* Authentication.swift */; };
+		EB39DC5930D98CAE0053BAD3 /* QRCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB39DC5830D98CAC0053BAD3 /* QRCodeView.swift */; };
 		EB61B64D25D2BE15000B1735 /* UIViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB61B64C25D2BE15000B1735 /* UIViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -93,6 +94,7 @@
 		50D6A23A30A3617600FC19C3 /* ButtonStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonStyles.swift; sourceTree = "<group>"; };
 		EB39DC4E30D98A270053BAD3 /* QRCodeGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeGenerator.swift; sourceTree = "<group>"; };
 		EB39DC5230D98B1C0053BAD3 /* Authentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Authentication.swift; sourceTree = "<group>"; };
+		EB39DC5830D98CAC0053BAD3 /* QRCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeView.swift; sourceTree = "<group>"; };
 		EB61B64C25D2BE15000B1735 /* UIViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -168,6 +170,7 @@
 		501A8DC530B34ACC006859F0 /* SwiftUI */ = {
 			isa = PBXGroup;
 			children = (
+				EB39DC5830D98CAC0053BAD3 /* QRCodeView.swift */,
 				5085F0F630CDE91700FD763E /* AccountList.swift */,
 				5085F0F130CDE8FA00FD763E /* App.swift */,
 				500A589830CDB088006B28B6 /* QRScannerView.swift */,
@@ -371,6 +374,7 @@
 				500A586D30CDABAF006B28B6 /* CameraQRScanningViewController.swift in Sources */,
 				501A8DCA30B34AE1006859F0 /* AccountCell.swift in Sources */,
 				50D6A20230A3570600FC19C3 /* ImportFlow.swift in Sources */,
+				EB39DC5930D98CAE0053BAD3 /* QRCodeView.swift in Sources */,
 				EB39DC5430D98B1E0053BAD3 /* Authentication.swift in Sources */,
 				25A81D451C53923D008E51B9 /* Data.swift in Sources */,
 				501A8E4330B359D6006859F0 /* Account+ImageDatabase.swift in Sources */,

@@ -6,6 +6,7 @@
 "AddButtonTitle" = "Add";
 "DeleteButtonTitle" = "Delete";
 "CopyMenuItemTitle" = "Copy";
+"DoneButtonTitle" = "Done";
 
 // Accounts
 
@@ -29,6 +30,8 @@
 "FailedToSaveAccountMessage" = "An error occurred when attempting to write your accounts to the system Keychain. This is likely to lead to data loss - please reboot your device as soon as possible.";
 
 "QRCodeAuthenticationReason" = "Authenticate to show this account’s QR code.";
+"QRCodeTitle" = "QR Code";
+"QRCodeWarningMessage" = "Anyone with this QR code can generate verification codes for this account.";
 
 // Add Account Menu
 
