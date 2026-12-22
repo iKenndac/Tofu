@@ -7,6 +7,9 @@ struct QRCodeView: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isRevealed = true
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -23,14 +26,16 @@ struct QRCodeView: View {
                         }
                     }
 
-                    Image(decorative: image, scale: 1)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(32)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                        .frame(maxWidth: 360)
-                        .privacySensitive()
+                    if scenePhase == .active && isRevealed {
+                        Image(decorative: image, scale: 1)
+                            .interpolation(.none)
+                            .resizable()
+                            .scaledToFit()
+                            .padding(32)
+                            .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                            .frame(maxWidth: 360)
+                            .privacySensitive()
+                    }
 
                     Text(.qRCodeWarningMessage)
                         .font(.footnote)
@@ -50,6 +55,14 @@ struct QRCodeView: View {
                     }
                 }
             }
+        }
+        .onChange(of: scenePhase) { phase in
+            guard phase != .active else {
+                return
+            }
+
+            isRevealed = false
+            dismiss()
         }
     }
 }
