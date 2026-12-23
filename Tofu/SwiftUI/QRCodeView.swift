@@ -135,6 +135,8 @@ private struct QRCodeContentView: View {
 
     @State private var copyID: UUID?
 
+    @Environment(\.redactionReasons) private var redactionReasons
+
     var body: some View {
         Group {
             switch state {
@@ -154,15 +156,29 @@ private struct QRCodeContentView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .privacySensitive()
 
-                    Image(decorative: qrCode.image, scale: 1)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(32)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                        .frame(maxWidth: 360)
-                        .privacySensitive()
+                    Group {
+                        if redactionReasons.contains(.privacy) {
+                            Color.clear
+                                .aspectRatio(1, contentMode: .fit)
+                                .overlay {
+                                    Image(systemName: "qrcode")
+                                        .font(.system(size: 64))
+                                        .foregroundStyle(.gray.opacity(0.3))
+                                        .unredacted()
+                                }
+                        } else {
+                            Image(decorative: qrCode.image, scale: 1)
+                                .interpolation(.none)
+                                .resizable()
+                                .scaledToFit()
+                                .privacySensitive()
+                        }
+                    }
+                    .padding(32)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                    .frame(maxWidth: 360)
 
                     Button {
                         copyURI(qrCode.url)
@@ -178,6 +194,7 @@ private struct QRCodeContentView: View {
                         }
                         .animation(.easeInOut(duration: 0.2), value: copyID)
                     }
+                    .disabled(redactionReasons.contains(.privacy))
                     .buttonStyle(.borderless)
                     .task(id: copyID) {
                         guard copyID != nil else {
@@ -241,6 +258,16 @@ private struct QRCodeContentView: View {
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
     QRCodeContentView(state: .revealed(QRCode(account: account)!))
+        .frame(maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
+}
+
+#Preview("Redacted") {
+    let account = Account(url: URL(
+        string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
+
+    QRCodeContentView(state: .revealed(QRCode(account: account)!))
+        .redacted(reason: .privacy)
         .frame(maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
 }
