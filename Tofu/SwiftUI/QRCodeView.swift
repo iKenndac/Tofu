@@ -1,6 +1,7 @@
 import CoreImage
 import LocalAuthentication
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct QRCodeView: View {
     let account: Account
@@ -100,13 +101,13 @@ struct QRCodeView: View {
             return
         }
 
-        state = .revealed(image: cgImage, name: account.name, issuer: account.issuer)
+        state = .revealed(image: cgImage, url: url, name: account.name, issuer: account.issuer)
     }
 }
 
 private enum QRCodeState {
     case authenticating
-    case revealed(image: CGImage, name: String?, issuer: String?)
+    case revealed(image: CGImage, url: URL, name: String?, issuer: String?)
     case failed
     case dismissed
 }
@@ -120,7 +121,7 @@ private struct QRCodeContentView: View {
             case .authenticating:
                 ProgressView()
 
-            case .revealed(let image, let name, let issuer):
+            case .revealed(let image, let url, let name, let issuer):
                 VStack(spacing: 24) {
                     VStack {
                         if let issuer {
@@ -143,6 +144,13 @@ private struct QRCodeContentView: View {
                         .frame(maxWidth: 360)
                         .privacySensitive()
 
+                    Button {
+                        copyURI(url)
+                    } label: {
+                        Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
+                    }
+                    .buttonStyle(.bordered)
+
                     Text(.qRCodeWarningMessage)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -159,6 +167,16 @@ private struct QRCodeContentView: View {
                 EmptyView()
             }
         }
+    }
+
+    private func copyURI(_ url: URL) {
+        UIPasteboard.general.setItems(
+            [[UTType.plainText.identifier: url.absoluteString]],
+            options: [
+                .localOnly: true,
+                .expirationDate: Date().addingTimeInterval(60)
+            ]
+        )
     }
 }
 
@@ -180,6 +198,7 @@ private struct QRCodeContentView: View {
     QRCodeContentView(
         state: .revealed(
             image: cgImage,
+            url: account.otpAuthURL!,
             name: account.name,
             issuer: account.issuer
         )
