@@ -32,6 +32,8 @@
 "QRCodeAuthenticationReason" = "Authenticate to show this account’s QR code.";
 "QRCodeTitle" = "QR Code";
 "QRCodeWarningMessage" = "Anyone with this QR code can generate verification codes for this account.";
+"ShowQRCodeButtonTitle" = "Show QR Code";
+"ShowQRCodeFailedMessage" = "Unable to show this account’s QR code.";
 
 // Add Account Menu
 

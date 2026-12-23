@@ -1,4 +1,6 @@
+import CoreImage
 import Foundation
+import LocalAuthentication
 import SwiftUI
 
 struct AccountEditorView: View {
@@ -15,6 +17,7 @@ struct AccountEditorView: View {
     @State private var account: Account
     @State private var name: String
     @State private var issuer: String
+    @State private var showingQRCode = false
 
     @Environment(\.dismiss) private var dismissAction
 
@@ -52,6 +55,14 @@ struct AccountEditorView: View {
                             .badge(account.password.counter)
                     }
                 }
+
+                Section {
+                    Button {
+                        showingQRCode = true
+                    } label: {
+                        Label(.showQRCodeButtonTitle, systemImage: "qrcode")
+                    }
+                }
             }
             .navigationTitle(.accountEditorTitle)
             .toolbar {
@@ -69,6 +80,9 @@ struct AccountEditorView: View {
             }
         }
         .interactiveDismissDisabled()
+        .sheet(isPresented: $showingQRCode) {
+            AuthenticatedQRCodeView(account: account)
+        }
     }
 }
 
@@ -81,4 +95,83 @@ struct AccountEditorView: View {
     }
 
     AccountEditorView(account: totpAccount, changedHandler: commit)
+}
+
+private struct AuthenticatedQRCodeView: View {
+    private enum QRCodeState {
+        case authenticating
+        case revealed(CGImage)
+        case failed
+    }
+
+    let account: Account
+
+    @State private var state = QRCodeState.authenticating
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            switch state {
+            case .authenticating:
+                ProgressView()
+
+            case .revealed(let image):
+                QRCodeView(image: image, name: account.name, issuer: account.issuer)
+
+            case .failed:
+                Text(.showQRCodeFailedMessage)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .task {
+            await authenticate()
+        }
+    }
+
+    @MainActor
+    private func authenticate() async {
+        do {
+            guard try await Authentication.authenticate() else {
+                dismiss()
+                return
+            }
+        } catch let error as LAError {
+            switch error.code {
+            case .userCancel, .systemCancel, .appCancel:
+                dismiss()
+
+            case .authenticationFailed,
+                 .userFallback,
+                 .passcodeNotSet,
+                 .touchIDNotAvailable,
+                 .touchIDNotEnrolled,
+                 .touchIDLockout,
+                 .invalidContext,
+                 .notInteractive,
+                 .companionNotAvailable:
+                fallthrough
+            @unknown default:
+                state = .failed
+            }
+            return
+        } catch {
+            state = .failed
+            return
+        }
+
+        guard !Task.isCancelled else {
+            return
+        }
+
+        guard let url = account.otpAuthURL,
+              let image = QRCodeGenerator.image(for: url),
+              let cgImage = CIContext().createCGImage(image, from: image.extent)
+        else {
+            state = .failed
+            return
+        }
+
+        state = .revealed(cgImage)
+    }
 }
