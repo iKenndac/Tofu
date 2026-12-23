@@ -178,7 +178,7 @@ private struct QRCodeContentView: View {
                         }
                         .animation(.easeInOut(duration: 0.2), value: copyID)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderless)
                     .task(id: copyID) {
                         guard copyID != nil else {
                             return
@@ -241,4 +241,6 @@ private struct QRCodeContentView: View {
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
     QRCodeContentView(state: .revealed(QRCode(account: account)!))
+        .frame(maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
 }
