@@ -133,6 +133,8 @@ private struct QRCode {
 private struct QRCodeContentView: View {
     let state: QRCodeState
 
+    @State private var copyID: UUID?
+
     var body: some View {
         Group {
             switch state {
@@ -165,9 +167,30 @@ private struct QRCodeContentView: View {
                     Button {
                         copyURI(qrCode.url)
                     } label: {
-                        Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
+                        ZStack {
+                            Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
+                                .opacity(copyID == nil ? 1 : 0)
+                                .accessibilityHidden(copyID != nil)
+
+                            Label(.copiedButtonTitle, systemImage: "checkmark")
+                                .opacity(copyID == nil ? 0 : 1)
+                                .accessibilityHidden(copyID == nil)
+                        }
+                        .animation(.easeInOut(duration: 0.2), value: copyID)
                     }
                     .buttonStyle(.bordered)
+                    .task(id: copyID) {
+                        guard copyID != nil else {
+                            return
+                        }
+
+                        do {
+                            try await Task.sleep(for: .seconds(1.5))
+                            copyID = nil
+                        } catch {
+                            return
+                        }
+                    }
 
                     Text(.qRCodeWarningMessage)
                         .font(.footnote)
@@ -195,6 +218,13 @@ private struct QRCodeContentView: View {
                 .expirationDate: Date().addingTimeInterval(60)
             ]
         )
+
+        copyID = UUID()
+
+        UINotificationFeedbackGenerator()
+            .notificationOccurred(.success)
+
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "CopiedButtonTitle"))
     }
 }
 
