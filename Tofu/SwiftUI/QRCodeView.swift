@@ -93,23 +93,41 @@ struct QRCodeView: View {
             return
         }
 
-        guard let url = account.otpAuthURL,
-              let image = QRCodeGenerator.image(for: url),
-              let cgImage = CIContext().createCGImage(image, from: image.extent)
+        guard let qrCode = QRCode(account: account)
         else {
             state = .failed
             return
         }
-
-        state = .revealed(image: cgImage, url: url, name: account.name, issuer: account.issuer)
+        state = .revealed(qrCode)
     }
 }
 
 private enum QRCodeState {
     case authenticating
-    case revealed(image: CGImage, url: URL, name: String?, issuer: String?)
+    case revealed(QRCode)
     case failed
     case dismissed
+}
+
+private struct QRCode {
+    let image: CGImage
+    let url: URL
+    let name: String?
+    let issuer: String?
+
+    init?(account: Account) {
+        guard let url = account.otpAuthURL,
+              let image = QRCodeGenerator.image(for: url),
+              let cgImage = CIContext().createCGImage(image, from: image.extent)
+        else {
+            return nil
+        }
+
+        self.image = cgImage
+        self.url = url
+        self.name = account.name
+        self.issuer = account.issuer
+    }
 }
 
 private struct QRCodeContentView: View {
@@ -121,21 +139,21 @@ private struct QRCodeContentView: View {
             case .authenticating:
                 ProgressView()
 
-            case .revealed(let image, let url, let name, let issuer):
+            case .revealed(let qrCode):
                 VStack(spacing: 24) {
                     VStack {
-                        if let issuer {
+                        if let issuer = qrCode.issuer {
                             Text(issuer)
                                 .font(.headline)
                         }
 
-                        if let name {
+                        if let name = qrCode.name {
                             Text(name)
                                 .foregroundStyle(.secondary)
                         }
                     }
 
-                    Image(decorative: image, scale: 1)
+                    Image(decorative: qrCode.image, scale: 1)
                         .interpolation(.none)
                         .resizable()
                         .scaledToFit()
@@ -145,7 +163,7 @@ private struct QRCodeContentView: View {
                         .privacySensitive()
 
                     Button {
-                        copyURI(url)
+                        copyURI(qrCode.url)
                     } label: {
                         Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
                     }
@@ -192,15 +210,5 @@ private struct QRCodeContentView: View {
     let account = Account(url: URL(
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
-    let image = QRCodeGenerator.image(for: account.otpAuthURL!)!
-    let cgImage = CIContext().createCGImage(image, from: image.extent)!
-
-    QRCodeContentView(
-        state: .revealed(
-            image: cgImage,
-            url: account.otpAuthURL!,
-            name: account.name,
-            issuer: account.issuer
-        )
-    )
+    QRCodeContentView(state: .revealed(QRCode(account: account)!))
 }
