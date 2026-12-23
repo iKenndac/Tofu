@@ -15,6 +15,7 @@ struct AccountEditorView: View {
     @State private var account: Account
     @State private var name: String
     @State private var issuer: String
+    @State private var showingQRCode = false
 
     @Environment(\.dismiss) private var dismissAction
 
@@ -52,6 +53,14 @@ struct AccountEditorView: View {
                             .badge(account.password.counter)
                     }
                 }
+
+                Section {
+                    Button {
+                        showingQRCode = true
+                    } label: {
+                        Label(.showQRCodeButtonTitle, systemImage: "qrcode")
+                    }
+                }
             }
             .navigationTitle(.accountEditorTitle)
             .toolbar {
@@ -69,6 +78,9 @@ struct AccountEditorView: View {
             }
         }
         .interactiveDismissDisabled()
+        .sheet(isPresented: $showingQRCode) {
+            QRCodeView(account: account)
+        }
     }
 }
 

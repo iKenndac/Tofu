@@ -111,5 +111,7 @@
 	<true/>
 	<key>UILaunchScreen</key>
 	<dict/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Tofu uses Face ID to protect access to your accounts’ QR codes.</string>
 </dict>
 </plist>
