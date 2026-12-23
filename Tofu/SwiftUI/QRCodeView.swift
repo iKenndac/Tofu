@@ -223,14 +223,10 @@ private struct QRCodeContentView: View {
                     Color.clear
                         .aspectRatio(1, contentMode: .fit)
                         .overlay {
-                            if state.requiresAuthentication {
-                                ProgressView()
-                            } else {
-                                Image(systemName: "qrcode")
-                                    .font(.system(size: 64))
-                                    .foregroundStyle(.gray.opacity(0.3))
-                                    .unredacted()
-                            }
+                            Image(systemName: "qrcode")
+                                .font(.system(size: 64))
+                                .foregroundStyle(.gray.opacity(0.3))
+                                .unredacted()
                         }
                 }
             }
