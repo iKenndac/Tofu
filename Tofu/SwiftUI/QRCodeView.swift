@@ -226,11 +226,22 @@ private struct QRCodeContentView: View {
                                 .foregroundStyle(.gray.opacity(0.3))
                                 .unredacted()
                         }
+                        .accessibilityHidden(true)
                 }
             }
             .padding(32)
             .background(.white, in: RoundedRectangle(cornerRadius: 16))
             .frame(maxWidth: 360)
+            .contentShape(RoundedRectangle(cornerRadius: 16))
+            .onTapGesture {
+                guard case .concealed = state,
+                      !redactionReasons.contains(.privacy)
+                else {
+                    return
+                }
+
+                reveal()
+            }
 
             if let qrCode {
                 Button {
