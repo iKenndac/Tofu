@@ -15,10 +15,12 @@ struct QRCodeView: View {
         NavigationStack {
             GeometryReader { geometry in
                 ScrollView {
-                    if scenePhase == .active {
-                        QRCodeContentView(state: state)
-                            .frame(minHeight: geometry.size.height)
+                    QRCodeContentView(state: state) {
+                        state = .reauthenticating
                     }
+                        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+                        .redacted(reason: scenePhase == .active ? [] : .privacy)
+                        .disabled(scenePhase != .active)
                 }
                 .background(Color(uiColor: .systemGroupedBackground))
                 .navigationTitle(.qRCodeTitle)
@@ -32,7 +34,10 @@ struct QRCodeView: View {
                 }
             }
         }
-        .task {
+        .task(id: state.requiresAuthentication) {
+            guard state.requiresAuthentication else {
+                return
+            }
             await authenticate()
         }
         .onChange(of: scenePhase) { phase in
@@ -42,17 +47,14 @@ struct QRCodeView: View {
 
             case .inactive:
                 if case .revealed = state {
-                    state = .dismissed
-                    dismiss()
+                    state = .concealed
                 }
 
             case .background:
-                state = .dismissed
-                dismiss()
+                state = .concealed
 
             @unknown default:
-                state = .dismissed
-                dismiss()
+                state = .concealed
             }
         }
     }
@@ -60,14 +62,25 @@ struct QRCodeView: View {
     @MainActor
     private func authenticate() async {
         do {
-            guard try await Authentication.authenticate() else {
-                dismiss()
+            let authenticated = try await Authentication.authenticate()
+
+            guard !Task.isCancelled, state.requiresAuthentication else {
                 return
             }
+
+            guard authenticated else {
+                cancelAuthentication()
+                return
+            }
+
         } catch let error as LAError {
+            guard !Task.isCancelled, state.requiresAuthentication else {
+                return
+            }
+
             switch error.code {
             case .userCancel, .systemCancel, .appCancel:
-                dismiss()
+                cancelAuthentication()
 
             case .authenticationFailed,
                  .userFallback,
@@ -84,12 +97,11 @@ struct QRCodeView: View {
             }
             return
         } catch {
-            state = .failed
-            return
-        }
+            guard !Task.isCancelled, state.requiresAuthentication else {
+                return
+            }
 
-        guard !Task.isCancelled, case .authenticating = state
-        else {
+            state = .failed
             return
         }
 
@@ -100,13 +112,29 @@ struct QRCodeView: View {
         }
         state = .revealed(qrCode)
     }
+
+    private func cancelAuthentication() {
+        if case .authenticating = state {
+            dismiss()
+        } else {
+            state = .concealed
+        }
+    }
 }
 
 private enum QRCodeState {
     case authenticating
     case revealed(QRCode)
+    case concealed
+    case reauthenticating
     case failed
-    case dismissed
+
+    var requiresAuthentication: Bool {
+        switch self {
+        case .authenticating, .reauthenticating: true
+        case .revealed, .concealed, .failed: false
+        }
+    }
 }
 
 private struct QRCode {
@@ -132,98 +160,23 @@ private struct QRCode {
 
 private struct QRCodeContentView: View {
     let state: QRCodeState
+    let reveal: () -> Void
 
     @State private var copyID: UUID?
 
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
-        Group {
-            switch state {
-            case .authenticating:
-                ProgressView()
+        switch state {
+        case .authenticating, .reauthenticating, .concealed:
+            qrCodeContent(for: nil)
 
-            case .revealed(let qrCode):
-                VStack(spacing: 24) {
-                    VStack {
-                        if let issuer = qrCode.issuer {
-                            Text(issuer)
-                                .font(.headline)
-                        }
+        case .revealed(let qrCode):
+            qrCodeContent(for: qrCode)
 
-                        if let name = qrCode.name {
-                            Text(name)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .privacySensitive()
-
-                    Group {
-                        if redactionReasons.contains(.privacy) {
-                            Color.clear
-                                .aspectRatio(1, contentMode: .fit)
-                                .overlay {
-                                    Image(systemName: "qrcode")
-                                        .font(.system(size: 64))
-                                        .foregroundStyle(.gray.opacity(0.3))
-                                        .unredacted()
-                                }
-                        } else {
-                            Image(decorative: qrCode.image, scale: 1)
-                                .interpolation(.none)
-                                .resizable()
-                                .scaledToFit()
-                                .privacySensitive()
-                        }
-                    }
-                    .padding(32)
-                    .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                    .frame(maxWidth: 360)
-
-                    Button {
-                        copyURI(qrCode.url)
-                    } label: {
-                        ZStack {
-                            Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
-                                .opacity(copyID == nil ? 1 : 0)
-                                .accessibilityHidden(copyID != nil)
-
-                            Label(.copiedButtonTitle, systemImage: "checkmark")
-                                .opacity(copyID == nil ? 0 : 1)
-                                .accessibilityHidden(copyID == nil)
-                        }
-                        .animation(.easeInOut(duration: 0.2), value: copyID)
-                    }
-                    .disabled(redactionReasons.contains(.privacy))
-                    .buttonStyle(.borderless)
-                    .task(id: copyID) {
-                        guard copyID != nil else {
-                            return
-                        }
-
-                        do {
-                            try await Task.sleep(for: .seconds(1.5))
-                            copyID = nil
-                        } catch {
-                            return
-                        }
-                    }
-
-                    Text(.qRCodeWarningMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding()
-
-            case .failed:
-                Text(.showQRCodeFailedMessage)
-                    .foregroundStyle(.secondary)
-
-            case .dismissed:
-                EmptyView()
-            }
+        case .failed:
+            Text(.showQRCodeFailedMessage)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -243,31 +196,114 @@ private struct QRCodeContentView: View {
 
         UIAccessibility.post(notification: .announcement, argument: String(localized: "CopiedButtonTitle"))
     }
+
+    private func qrCodeContent(for qrCode: QRCode?) -> some View {
+        VStack(spacing: 24) {
+            VStack {
+                if let issuer = qrCode?.issuer {
+                    Text(issuer)
+                        .font(.headline)
+                }
+
+                if let name = qrCode?.name {
+                    Text(name)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .privacySensitive()
+
+            Group {
+                if let qrCode, !redactionReasons.contains(.privacy) {
+                    Image(decorative: qrCode.image, scale: 1)
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .privacySensitive()
+                } else {
+                    Color.clear
+                        .aspectRatio(1, contentMode: .fit)
+                        .overlay {
+                            if state.requiresAuthentication {
+                                ProgressView()
+                            } else {
+                                Image(systemName: "qrcode")
+                                    .font(.system(size: 64))
+                                    .foregroundStyle(.gray.opacity(0.3))
+                                    .unredacted()
+                            }
+                        }
+                }
+            }
+            .padding(32)
+            .background(.white, in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: 360)
+
+            if let qrCode {
+                Button {
+                    copyURI(qrCode.url)
+                } label: {
+                    ZStack {
+                        Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
+                            .opacity(copyID == nil ? 1 : 0)
+                            .accessibilityHidden(copyID != nil)
+
+                        Label(.copiedButtonTitle, systemImage: "checkmark")
+                            .opacity(copyID == nil ? 0 : 1)
+                            .accessibilityHidden(copyID == nil)
+                    }
+                    .animation(.easeInOut(duration: 0.2), value: copyID)
+                }
+                .disabled(redactionReasons.contains(.privacy))
+                .buttonStyle(.borderless)
+                .task(id: copyID) {
+                    guard copyID != nil else {
+                        return
+                    }
+
+                    do {
+                        try await Task.sleep(for: .seconds(1.5))
+                        copyID = nil
+                    } catch {
+                        return
+                    }
+                }
+            } else {
+                Button(action: reveal) {
+                    Label(.showQRCodeButtonTitle, systemImage: "lock.open")
+                }
+                .buttonStyle(.borderless)
+                .disabled(state.requiresAuthentication)
+            }
+
+            Text(.qRCodeWarningMessage)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding()
+    }
 }
 
 #Preview("Authenticating") {
-    QRCodeContentView(state: .authenticating)
+    QRCodeContentView(state: .authenticating, reveal: {})
 }
 
 #Preview("Failed") {
-    QRCodeContentView(state: .failed)
+    QRCodeContentView(state: .failed, reveal: {})
 }
 
 #Preview("Revealed") {
     let account = Account(url: URL(
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
-    QRCodeContentView(state: .revealed(QRCode(account: account)!))
+    QRCodeContentView(state: .revealed(QRCode(account: account)!), reveal: {})
         .frame(maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
 }
 
-#Preview("Redacted") {
-    let account = Account(url: URL(
-        string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
-
-    QRCodeContentView(state: .revealed(QRCode(account: account)!))
-        .redacted(reason: .privacy)
+#Preview("Concealed") {
+    QRCodeContentView(state: .concealed, reveal: {})
         .frame(maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
 }
