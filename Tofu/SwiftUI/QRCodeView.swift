@@ -165,37 +165,6 @@ private struct QRCodeContentView: View {
     @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
-        switch state {
-        case .authenticating, .reauthenticating, .concealed:
-            qrCodeContent(for: nil)
-
-        case .revealed(let qrCode):
-            qrCodeContent(for: qrCode)
-
-        case .failed:
-            Text(.showQRCodeFailedMessage)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private func copyURI(_ url: URL) {
-        UIPasteboard.general.setItems(
-            [[UTType.plainText.identifier: url.absoluteString]],
-            options: [
-                .localOnly: true,
-                .expirationDate: Date().addingTimeInterval(60)
-            ]
-        )
-
-        copyID = UUID()
-
-        UINotificationFeedbackGenerator()
-            .notificationOccurred(.success)
-
-        UIAccessibility.post(notification: .announcement, argument: String(localized: "CopiedButtonTitle"))
-    }
-
-    private func qrCodeContent(for qrCode: QRCode?) -> some View {
         VStack(spacing: 24) {
             VStack {
                 if let issuer = issuer {
@@ -210,40 +179,22 @@ private struct QRCodeContentView: View {
             }
             .privacySensitive()
 
-            Group {
-                if let qrCode, !redactionReasons.contains(.privacy) {
-                    Image(decorative: qrCode.image, scale: 1)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .privacySensitive()
-                } else {
-                    Color.clear
-                        .aspectRatio(1, contentMode: .fit)
-                        .overlay {
-                            Image(systemName: "qrcode")
-                                .font(.system(size: 64))
-                                .foregroundStyle(.gray.opacity(0.3))
-                                .unredacted()
-                        }
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(32)
-            .background(.white, in: RoundedRectangle(cornerRadius: 16))
-            .frame(maxWidth: 360)
-            .contentShape(RoundedRectangle(cornerRadius: 16))
-            .onTapGesture {
-                guard case .concealed = state,
-                      !redactionReasons.contains(.privacy)
-                else {
-                    return
+            qrCodeFrame
+                .padding(32)
+                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                .frame(maxWidth: 360)
+                .contentShape(RoundedRectangle(cornerRadius: 16))
+                .onTapGesture {
+                    guard case .concealed = state,
+                          !redactionReasons.contains(.privacy)
+                    else {
+                        return
+                    }
+
+                    reveal()
                 }
 
-                reveal()
-            }
-
-            if let qrCode {
+            if case .revealed(let qrCode) = state {
                 Button {
                     copyURI(qrCode.url)
                 } label: {
@@ -274,7 +225,11 @@ private struct QRCodeContentView: View {
                 }
             } else {
                 Button(action: reveal) {
-                    Label(.showQRCodeButtonTitle, systemImage: "lock.open")
+                    if case .failed = state {
+                        Label(.tryAgainButtonTitle, systemImage: "arrow.clockwise")
+                    } else {
+                        Label(.showQRCodeButtonTitle, systemImage: "lock.open")
+                    }
                 }
                 .buttonStyle(.borderless)
                 .disabled(state.requiresAuthentication)
@@ -288,6 +243,63 @@ private struct QRCodeContentView: View {
         .frame(maxWidth: .infinity)
         .padding()
     }
+
+    private func copyURI(_ url: URL) {
+        UIPasteboard.general.setItems(
+            [[UTType.plainText.identifier: url.absoluteString]],
+            options: [
+                .localOnly: true,
+                .expirationDate: Date().addingTimeInterval(60)
+            ]
+        )
+
+        copyID = UUID()
+
+        UINotificationFeedbackGenerator()
+            .notificationOccurred(.success)
+
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "CopiedButtonTitle"))
+    }
+
+    @ViewBuilder
+    private var qrCodeFrame: some View {
+        switch state {
+        case .revealed(let qrCode) where !redactionReasons.contains(.privacy):
+            Image(decorative: qrCode.image, scale: 1)
+                .interpolation(.none)
+                .resizable()
+                .scaledToFit()
+                .privacySensitive()
+
+        case .failed:
+            ZStack {
+                Color.clear
+                    .aspectRatio(1, contentMode: .fit)
+
+                VStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.largeTitle)
+                        .accessibilityHidden(true)
+
+                    Text(.showQRCodeFailedMessage)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(.secondary)
+                .environment(\.colorScheme, .light)
+            }
+
+        case .authenticating, .reauthenticating, .concealed, .revealed:
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    Image(systemName: "qrcode")
+                        .font(.system(size: 64))
+                        .foregroundStyle(.gray.opacity(0.3))
+                        .unredacted()
+                }
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 #Preview("Authenticating") {
@@ -297,6 +309,8 @@ private struct QRCodeContentView: View {
         issuer: "Example",
         reveal: {}
     )
+    .frame(maxHeight: .infinity)
+    .background(Color(uiColor: .systemGroupedBackground))
 }
 
 #Preview("Failed") {
@@ -306,6 +320,8 @@ private struct QRCodeContentView: View {
         issuer: "Example",
         reveal: {}
     )
+    .frame(maxHeight: .infinity)
+    .background(Color(uiColor: .systemGroupedBackground))
 }
 
 #Preview("Revealed") {
