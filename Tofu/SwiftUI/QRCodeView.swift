@@ -12,9 +12,22 @@ struct QRCodeView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                if scenePhase == .active {
-                    QRCodeContentView(state: state)
+            GeometryReader { geometry in
+                ScrollView {
+                    if scenePhase == .active {
+                        QRCodeContentView(state: state)
+                            .frame(minHeight: geometry.size.height)
+                    }
+                }
+                .background(Color(uiColor: .systemGroupedBackground))
+                .navigationTitle(.qRCodeTitle)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(.doneButtonTitle) {
+                            dismiss()
+                        }
+                    }
                 }
             }
         }
@@ -101,8 +114,6 @@ private enum QRCodeState {
 private struct QRCodeContentView: View {
     let state: QRCodeState
 
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
         Group {
             switch state {
@@ -146,17 +157,6 @@ private struct QRCodeContentView: View {
 
             case .dismissed:
                 EmptyView()
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemGroupedBackground))
-        .navigationTitle(.qRCodeTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(.doneButtonTitle) {
-                    dismiss()
-                }
             }
         }
     }
