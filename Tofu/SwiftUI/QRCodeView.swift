@@ -15,12 +15,12 @@ struct QRCodeView: View {
         NavigationStack {
             GeometryReader { geometry in
                 ScrollView {
-                    QRCodeContentView(state: state) {
+                    QRCodeContentView(state: state, name: account.name, issuer: account.issuer) {
                         state = .reauthenticating
                     }
-                        .frame(maxWidth: .infinity, minHeight: geometry.size.height)
-                        .redacted(reason: scenePhase == .active ? [] : .privacy)
-                        .disabled(scenePhase != .active)
+                    .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+                    .redacted(reason: scenePhase == .active ? [] : .privacy)
+                    .disabled(scenePhase != .active)
                 }
                 .background(Color(uiColor: .systemGroupedBackground))
                 .navigationTitle(.qRCodeTitle)
@@ -140,8 +140,6 @@ private enum QRCodeState {
 private struct QRCode {
     let image: CGImage
     let url: URL
-    let name: String?
-    let issuer: String?
 
     init?(account: Account) {
         guard let url = account.otpAuthURL,
@@ -153,13 +151,13 @@ private struct QRCode {
 
         self.image = cgImage
         self.url = url
-        self.name = account.name
-        self.issuer = account.issuer
     }
 }
 
 private struct QRCodeContentView: View {
     let state: QRCodeState
+    let name: String?
+    let issuer: String?
     let reveal: () -> Void
 
     @State private var copyID: UUID?
@@ -200,12 +198,12 @@ private struct QRCodeContentView: View {
     private func qrCodeContent(for qrCode: QRCode?) -> some View {
         VStack(spacing: 24) {
             VStack {
-                if let issuer = qrCode?.issuer {
+                if let issuer = issuer {
                     Text(issuer)
                         .font(.headline)
                 }
 
-                if let name = qrCode?.name {
+                if let name = name {
                     Text(name)
                         .foregroundStyle(.secondary)
                 }
@@ -282,24 +280,44 @@ private struct QRCodeContentView: View {
 }
 
 #Preview("Authenticating") {
-    QRCodeContentView(state: .authenticating, reveal: {})
+    QRCodeContentView(
+        state: .authenticating,
+        name: "alice@example.com",
+        issuer: "Example",
+        reveal: {}
+    )
 }
 
 #Preview("Failed") {
-    QRCodeContentView(state: .failed, reveal: {})
+    QRCodeContentView(
+        state: .failed,
+        name: "alice@example.com",
+        issuer: "Example",
+        reveal: {}
+    )
 }
 
 #Preview("Revealed") {
     let account = Account(url: URL(
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
-    QRCodeContentView(state: .revealed(QRCode(account: account)!), reveal: {})
-        .frame(maxHeight: .infinity)
-        .background(Color(uiColor: .systemGroupedBackground))
+    QRCodeContentView(
+        state: .revealed(QRCode(account: account)!),
+        name: account.name,
+        issuer: account.issuer,
+        reveal: {}
+    )
+    .frame(maxHeight: .infinity)
+    .background(Color(uiColor: .systemGroupedBackground))
 }
 
 #Preview("Concealed") {
-    QRCodeContentView(state: .concealed, reveal: {})
-        .frame(maxHeight: .infinity)
-        .background(Color(uiColor: .systemGroupedBackground))
+    QRCodeContentView(
+        state: .concealed,
+        name: "alice@example.com",
+        issuer: "Example",
+        reveal: {}
+    )
+    .frame(maxHeight: .infinity)
+    .background(Color(uiColor: .systemGroupedBackground))
 }
