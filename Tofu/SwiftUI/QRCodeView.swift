@@ -222,6 +222,9 @@ private struct QRCodeContentView: View {
                         return
                     }
                 }
+                .onDisappear {
+                    copyID = nil
+                }
             } else {
                 Button(action: reveal) {
                     if case .failed = state {
