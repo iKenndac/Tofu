@@ -177,7 +177,6 @@ private struct QRCodeContentView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .privacySensitive()
 
             qrCodeFrame
                 .padding(32)
