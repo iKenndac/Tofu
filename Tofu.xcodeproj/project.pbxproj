@@ -35,6 +35,8 @@
 		50A3A84A30D9A85A00ED2E54 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A3A84830D9A85600ED2E54 /* SettingsView.swift */; };
 		50A9665730BF69CA0047D149 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9665530BF69C50047D149 /* AppModel.swift */; };
 		50A9668730BF72A50047D149 /* QRCodeParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9668530BF72A20047D149 /* QRCodeParsing.swift */; };
+		50A9B2E330E2937700880500 /* Tofu 2.1 Backup.tofubackup in Resources */ = {isa = PBXBuildFile; fileRef = 50A9B2E230E2937700880500 /* Tofu 2.1 Backup.tofubackup */; };
+		50A9B2F530E298DF00880500 /* Tofu 1.12 Account Migration Data.tofumigration in Resources */ = {isa = PBXBuildFile; fileRef = 50A9B2F430E298DF00880500 /* Tofu 1.12 Account Migration Data.tofumigration */; };
 		50B03ABF30CEE44000D1BBE1 /* SecurityScopedURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */; };
 		50C456A12B2325A0009C83C6 /* ExternalDataInterop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C456A02B2325A0009C83C6 /* ExternalDataInterop.swift */; };
 		50D6A1FF30A3566000FC19C3 /* FlowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D6A1FE30A3566000FC19C3 /* FlowCoordinator.swift */; };
@@ -91,6 +93,8 @@
 		50A3A84830D9A85600ED2E54 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		50A9665530BF69C50047D149 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		50A9668530BF72A20047D149 /* QRCodeParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeParsing.swift; sourceTree = "<group>"; };
+		50A9B2E230E2937700880500 /* Tofu 2.1 Backup.tofubackup */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Tofu 2.1 Backup.tofubackup"; sourceTree = "<group>"; };
+		50A9B2F430E298DF00880500 /* Tofu 1.12 Account Migration Data.tofumigration */ = {isa = PBXFileReference; lastKnownFileType = file.bplist; path = "Tofu 1.12 Account Migration Data.tofumigration"; sourceTree = "<group>"; };
 		50B03ABE30CEE44000D1BBE1 /* SecurityScopedURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedURL.swift; sourceTree = "<group>"; };
 		50C456992B232054009C83C6 /* Tofu.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Tofu.xcconfig; path = Tofu/Tofu.xcconfig; sourceTree = "<group>"; };
 		50C456A02B2325A0009C83C6 /* ExternalDataInterop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDataInterop.swift; sourceTree = "<group>"; };
@@ -157,6 +161,7 @@
 		25A81D211C500E9C008E51B9 /* TofuTests */ = {
 			isa = PBXGroup;
 			children = (
+				50A9B2DE30E2937000880500 /* Resources */,
 				25A81D461C539253008E51B9 /* DataTests.swift */,
 				25A81D4A1C540058008E51B9 /* PasswordTests.swift */,
 				25A81D521C5558A2008E51B9 /* AccountTests.swift */,
@@ -206,6 +211,15 @@
 				25A81D191C500E9C008E51B9 /* Info.plist */,
 				50D6A20430A35E9000FC19C3 /* Localizable.strings */,
 				50711FBC30D5E40600BED84B /* Tofu.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		50A9B2DE30E2937000880500 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				50A9B2E230E2937700880500 /* Tofu 2.1 Backup.tofubackup */,
+				50A9B2F430E298DF00880500 /* Tofu 1.12 Account Migration Data.tofumigration */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -351,6 +365,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				50A9B2E330E2937700880500 /* Tofu 2.1 Backup.tofubackup in Resources */,
+				50A9B2F530E298DF00880500 /* Tofu 1.12 Account Migration Data.tofumigration in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
