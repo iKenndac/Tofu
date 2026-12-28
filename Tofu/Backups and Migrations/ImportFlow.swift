@@ -2,37 +2,37 @@ import Foundation
 import SwiftUI
 import Combine
 
-extension MigrationImportStep {
+extension ImportFlowStep {
 
     /// The UI to collect the passcode for the encrypted data.
-    static func collectPasscode(for archiveData: Data, existingAccounts: [Account]) -> MigrationImportStep {
-        return MigrationImportStep(id: .collectPasscode) {
-            ImportPasscodeEnteringView(context: .init(existingAccounts: existingAccounts,
+    static func collectPasscode(for archiveData: Data, of type: DataImportContext.DataType, existingAccounts: [Account]) -> ImportFlowStep {
+        return ImportFlowStep(id: .collectPasscode) {
+            ImportPasscodeEnteringView(context: .init(existingAccounts: existingAccounts, encryptedDataType: type,
                                                       encryptedImportAccounts: archiveData),
                                        completionHandler: $0)
         }
     }
 
     /// The UI to confirm what'll be imported.
-    static func confirmImport(context: Context) -> MigrationImportStep {
-        return MigrationImportStep(id: .confirmImport) {
+    static func confirmImport(context: Context) -> ImportFlowStep {
+        return ImportFlowStep(id: .confirmImport) {
             ImportConfirmationView(context: context, completionHandler: $0)
         }
     }
 
     /// Signal for dismissing the flow.
-    static var dismiss: MigrationImportStep {
-        return MigrationImportStep(id: .dismiss, representsDismissal: true, view: { _ in EmptyView() })
+    static var dismiss: ImportFlowStep {
+        return ImportFlowStep(id: .dismiss, representsDismissal: true, view: { _ in EmptyView() })
     }
 }
 
-struct MigrationImportStep: FlowCoordinatorStep {
+struct ImportFlowStep: FlowCoordinatorStep {
 
-    static func == (lhs: MigrationImportStep, rhs: MigrationImportStep) -> Bool {
+    static func == (lhs: ImportFlowStep, rhs: ImportFlowStep) -> Bool {
         return lhs.representsDismissal == rhs.representsDismissal && lhs.id == rhs.id
     }
 
-    static func nextStep(from stepId: Id, performing action: Action, with context: Context) -> MigrationImportStep {
+    static func nextStep(from stepId: Id, performing action: Action, with context: Context) -> ImportFlowStep {
         switch (stepId, action) {
         case (.collectPasscode, .confirm): return .confirmImport(context: context)
         case (.confirmImport, .confirm): return .dismiss
@@ -42,9 +42,10 @@ struct MigrationImportStep: FlowCoordinatorStep {
     }
 
     struct Context: Equatable, Hashable {
-        init(existingAccounts: [Account], encryptedImportAccounts: Data, decryptedImportAccounts: [Account]? = nil,
-             accountsToImport: [Account]? = nil) {
+        init(existingAccounts: [Account], encryptedDataType: DataImportContext.DataType, encryptedImportAccounts: Data,
+             decryptedImportAccounts: [Account]? = nil, accountsToImport: [Account]? = nil) {
             self.existingAccounts = existingAccounts
+            self.encryptedDataType = encryptedDataType
             self.encryptedImportAccounts = encryptedImportAccounts
             self.decryptedImportAccounts = decryptedImportAccounts ?? []
             self.accountsToImport = accountsToImport ?? []
@@ -52,18 +53,20 @@ struct MigrationImportStep: FlowCoordinatorStep {
         
         let existingAccounts: [Account]
         let passcodeDigitCount: Int = 6
+        let encryptedDataType: DataImportContext.DataType
         let encryptedImportAccounts: Data
         let decryptedImportAccounts: [Account]
         let accountsToImport: [Account]
 
         func withDecryptedAccounts(_ accounts: [Account]) -> Self {
-            return Self(existingAccounts: existingAccounts, encryptedImportAccounts: encryptedImportAccounts,
-                        decryptedImportAccounts: accounts)
+            return Self(existingAccounts: existingAccounts, encryptedDataType: encryptedDataType,
+                        encryptedImportAccounts: encryptedImportAccounts, decryptedImportAccounts: accounts)
         }
 
         func withAccountsToImport(_ accounts: [Account]) -> Self {
-            return Self(existingAccounts: existingAccounts, encryptedImportAccounts: encryptedImportAccounts,
-                        decryptedImportAccounts: decryptedImportAccounts, accountsToImport: accounts)
+            return Self(existingAccounts: existingAccounts, encryptedDataType: encryptedDataType,
+                        encryptedImportAccounts: encryptedImportAccounts, decryptedImportAccounts: decryptedImportAccounts,
+                        accountsToImport: accounts)
         }
     }
 

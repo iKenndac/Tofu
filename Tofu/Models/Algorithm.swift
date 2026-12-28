@@ -1,7 +1,7 @@
 import Foundation
 import CommonCrypto
 
-enum Algorithm: Int32, CaseIterable, Identifiable {
+enum Algorithm: Int32, CaseIterable, Identifiable, Codable {
     case sha1 = 0
     case sha256 = 1
     case sha512 = 2
