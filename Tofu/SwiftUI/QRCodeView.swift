@@ -6,52 +6,21 @@ import UniformTypeIdentifiers
 struct QRCodeView: View {
     let account: Account
 
-    @State private var state = QRCodeState.concealed
-
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.redactionReasons) private var redactionReasons
+    @State private var showURICopiedOverlay: Bool = false
+    @State private var dismissDidCopyOverlayTask: Task<Void, Never>? = nil
+    @State private var state: QRCodeState
 
-    var body: some View {
-        NavigationStack {
-            GeometryReader { geometry in
-                ScrollView {
-                    QRCodeContentView(state: state, name: account.name, issuer: account.issuer) {
-                        generateCode()
-                    }
-                    .frame(maxWidth: .infinity, minHeight: geometry.size.height)
-                    .redacted(reason: scenePhase == .active ? [] : .privacy)
-                    .disabled(scenePhase != .active)
-                }
-                .background(Color(uiColor: .systemGroupedBackground))
-                .navigationTitle(.qRCodeTitle)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(action: { dismiss() }, label: {
-                            Label(.doneButtonTitle, systemImage: "checkmark")
-                        })
-                    }
-                }
-            }
-        }
-        .task { generateCode() }
-        .onChange(of: scenePhase) { phase in
-            switch phase {
-            case .active:
-                break
+    init(account: Account) {
+        self.account = account
+        _state = .init(initialValue: .concealed)
+    }
 
-            case .inactive:
-                if case .revealed = state {
-                    state = .concealed
-                }
-
-            case .background:
-                state = .concealed
-
-            @unknown default:
-                state = .concealed
-            }
-        }
+    init(account: Account, state: QRCodeState) {
+        self.account = account
+        _state = .init(initialValue: state)
     }
 
     @MainActor private func generateCode() {
@@ -60,116 +29,6 @@ struct QRCodeView: View {
             return
         }
         state = .revealed(qrCode)
-    }
-}
-
-private enum QRCodeState {
-    case revealed(QRCode)
-    case concealed
-    case failed
-}
-
-private struct QRCode {
-    let image: CGImage
-    let url: URL
-
-    init?(account: Account) {
-        guard let url = account.otpAuthURL,
-              let image = QRCodeScanning.qrCodeImage(for: url),
-              let cgImage = CIContext().createCGImage(image, from: image.extent)
-        else {
-            return nil
-        }
-
-        self.image = cgImage
-        self.url = url
-    }
-}
-
-private struct QRCodeContentView: View {
-    let state: QRCodeState
-    let name: String?
-    let issuer: String?
-    let reveal: () -> Void
-
-    @State private var copyID: UUID?
-
-    @Environment(\.redactionReasons) private var redactionReasons
-
-    var body: some View {
-        VStack(spacing: 24) {
-            VStack {
-                if let issuer {
-                    Text(issuer)
-                        .font(.headline)
-                }
-
-                if let name {
-                    Text(name)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            qrCodeFrame
-                .padding(32)
-                .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                .frame(maxWidth: 360)
-                .contentShape(RoundedRectangle(cornerRadius: 16))
-                .onTapGesture {
-                    guard case .concealed = state, !redactionReasons.contains(.privacy) else { return }
-                    reveal()
-                }
-
-            if case .revealed(let qrCode) = state {
-                Button {
-                    copyURI(qrCode.url)
-                } label: {
-                    ZStack {
-                        Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
-                            .opacity(copyID == nil ? 1 : 0)
-                            .accessibilityHidden(copyID != nil)
-
-                        Label(.copiedEventTitle, systemImage: "checkmark")
-                            .opacity(copyID == nil ? 0 : 1)
-                            .accessibilityHidden(copyID == nil)
-                    }
-                    .animation(.easeInOut(duration: 0.2), value: copyID)
-                }
-                .disabled(redactionReasons.contains(.privacy))
-                .buttonStyle(.borderless)
-                .task(id: copyID) {
-                    guard copyID != nil else {
-                        return
-                    }
-
-                    do {
-                        try await Task.sleep(for: .seconds(1.5))
-                        copyID = nil
-                    } catch {
-                        return
-                    }
-                }
-                .onDisappear {
-                    copyID = nil
-                }
-            } else {
-                Button(action: reveal) {
-                    if case .failed = state {
-                        Label(.tryAgainButtonTitle, systemImage: "arrow.clockwise")
-                    } else {
-                        Label(.showQRCodeButtonTitle, systemImage: "lock.open")
-                    }
-                }
-                .buttonStyle(.borderless)
-            }
-
-            Text(.qRCodeWarningMessage)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding()
     }
 
     private func copyURI(_ url: URL) {
@@ -181,10 +40,106 @@ private struct QRCodeContentView: View {
             ]
         )
 
-        copyID = UUID()
-
+        withAnimation(.snappy(duration: 0.2, extraBounce: 0.5)) { showURICopiedOverlay = true }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         UIAccessibility.post(notification: .announcement, argument: Localizable.copiedEventTitle)
+
+        dismissDidCopyOverlayTask?.cancel()
+        dismissDidCopyOverlayTask = Task {
+            try? await Task.sleep(for: .milliseconds(1500))
+            guard !Task.isCancelled else { return }
+            withAnimation { showURICopiedOverlay = false }
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    VStack(alignment: .center, spacing: 12.0) {
+                        qrCodeFrame
+                            .frame(maxWidth: 360.0)
+                            .onTapGesture { generateCode() }
+
+                        VStack(alignment: .center, spacing: 4.0) {
+                            if let issuer = account.issuer, !issuer.isEmpty {
+                                Text(issuer)
+                                    .bold()
+                                    .minimumScaleFactor(0.75)
+                                    .lineLimit(1)
+                            }
+
+                            if let name = account.name, !name.isEmpty {
+                                Text(name)
+                                    .minimumScaleFactor(0.75)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 24.0)
+                    .padding(.top, 24.0)
+                    .padding(.bottom, 12.0)
+                }
+
+                Section(content: {
+                    if case .revealed(let qrCode) = state {
+                        Button(action: { copyURI(qrCode.url) } , label: {
+                            Label(.copyOTPURIButtonTitle, systemImage: "doc.on.doc")
+                        })
+                        .disabled(redactionReasons.contains(.privacy))
+                    } else {
+                        Button(action: { generateCode() }) {
+                            if case .failed = state {
+                                Label(.tryAgainButtonTitle, systemImage: "arrow.clockwise")
+                            } else {
+                                Label(.showQRCodeButtonTitle, systemImage: "lock.open")
+                            }
+                        }
+                    }
+                }, footer: {
+                    Text(.qRCodeWarningMessage)
+                })
+            }
+            .navigationTitle(.qRCodeTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: { dismiss() }, label: {
+                        Label(.doneButtonTitle, systemImage: "checkmark")
+                    })
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if showURICopiedOverlay {
+                    Text(.copiedEventTitle)
+                        .padding(.horizontal, 20.0)
+                        .padding(.vertical, 10.0)
+                        .inClosure {
+                            if #available(anyAppleOS 26.0, *) {
+                                $0.glassEffect(.regular)
+                            } else {
+                                $0.background {
+                                    RoundedRectangle(cornerRadius: 200.0, style: .continuous)
+                                        .fill(.background)
+                                }
+                            }
+                        }
+                        .transition(.asymmetric(insertion: .push(from: .bottom), removal: .push(from: .top)))
+                }
+            }
+        }
+        .task { generateCode() }
+        .onChange(of: scenePhase) { phase in
+            switch phase {
+            case .active: break
+            case .background: state = .concealed
+            case .inactive:
+                if case .revealed = state {
+                    state = .concealed
+                }
+            @unknown default: state = .concealed
+            }
+        }
     }
 
     @ViewBuilder
@@ -209,6 +164,7 @@ private struct QRCodeContentView: View {
 
                     Text(.showQRCodeFailedMessage)
                         .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.center)
                 }
                 .foregroundStyle(.secondary)
                 .environment(\.colorScheme, .light)
@@ -228,38 +184,44 @@ private struct QRCodeContentView: View {
     }
 }
 
+enum QRCodeState {
+    case revealed(QRCode)
+    case concealed
+    case failed
+}
+
+struct QRCode {
+    let image: CGImage
+    let url: URL
+
+    init?(account: Account) {
+        guard let url = account.otpAuthURL,
+              let image = QRCodeScanning.qrCodeImage(for: url),
+              let cgImage = CIContext().createCGImage(image, from: image.extent)
+        else {
+            return nil
+        }
+
+        self.image = cgImage
+        self.url = url
+    }
+}
+
 #Preview("Failed") {
-    QRCodeContentView(
-        state: .failed,
-        name: "alice@example.com",
-        issuer: "Example",
-        reveal: {}
+    QRCodeView(
+        account: Account(name: "alice@example.com", issuer: "Example"),
+        state: .failed
     )
     .frame(maxHeight: .infinity)
-    .background(Color(uiColor: .systemGroupedBackground))
 }
 
 #Preview("Revealed") {
     let account = Account(url: URL(
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
-    QRCodeContentView(
-        state: .revealed(QRCode(account: account)!),
-        name: account.name,
-        issuer: account.issuer,
-        reveal: {}
+    QRCodeView(
+        account: account,
+        state: .revealed(QRCode(account: account)!)
     )
     .frame(maxHeight: .infinity)
-    .background(Color(uiColor: .systemGroupedBackground))
-}
-
-#Preview("Concealed") {
-    QRCodeContentView(
-        state: .concealed,
-        name: "alice@example.com",
-        issuer: "Example",
-        reveal: {}
-    )
-    .frame(maxHeight: .infinity)
-    .background(Color(uiColor: .systemGroupedBackground))
 }

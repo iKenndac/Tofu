@@ -16,6 +16,12 @@ import Foundation
         uniqueId = uuid
     }
 
+    convenience init(name: String?, issuer: String?) {
+        self.init()
+        self.name = name
+        self.issuer = issuer
+    }
+
     init?(url: URL, uniqueIdOverride: UUID? = nil) {
         let label = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let host = url.host, host == "hotp" || host == "totp" else { return nil }

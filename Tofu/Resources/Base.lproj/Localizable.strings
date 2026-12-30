@@ -56,7 +56,7 @@
 "QRCodeWarningMessage" = "Anyone with this QR code or URI can generate verification codes for this account.";
 "ShowQRCodeButtonTitle" = "Show QR Code";
 "ShowQRCodeFailedMessage" = "Unable to show this account's QR code.";
-"CopiedEventTitle" = "Copied";
+"CopiedEventTitle" = "Copied!";
 
 // Add Account Menu
 
