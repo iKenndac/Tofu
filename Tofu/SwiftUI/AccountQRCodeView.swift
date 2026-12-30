@@ -3,7 +3,7 @@ import LocalAuthentication
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct QRCodeView: View {
+struct AccountQRCodeView: View {
     let account: Account
 
     @Environment(\.dismiss) private var dismiss
@@ -208,7 +208,7 @@ struct QRCode {
 }
 
 #Preview("Failed") {
-    QRCodeView(
+    AccountQRCodeView(
         account: Account(name: "alice@example.com", issuer: "Example"),
         state: .failed
     )
@@ -219,7 +219,7 @@ struct QRCode {
     let account = Account(url: URL(
         string: "otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example")!)!
 
-    QRCodeView(
+    AccountQRCodeView(
         account: account,
         state: .revealed(QRCode(account: account)!)
     )

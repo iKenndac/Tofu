@@ -95,7 +95,7 @@ struct AccountEditorView: View {
             Button(role: .cancel, action: {}, label: { Text(.oKButtonTitle) })
         }, message: { Text(.authenticationFailedAlertMessageForQRCode) })
         .sheet(isPresented: $showingQRCode) {
-            QRCodeView(account: account)
+            AccountQRCodeView(account: account)
         }
     }
 }
