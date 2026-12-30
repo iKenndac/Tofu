@@ -52,9 +52,7 @@ struct AccountList: View {
 
         if playHaptic {
             withAnimation(.snappy(duration: 0.2, extraBounce: 0.5)) { showCodeCopiedOverlay = true }
-            let haptic = UIImpactFeedbackGenerator(style: .medium)
-            haptic.prepare()
-            haptic.impactOccurred()
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
             dismissDidCopyOverlayTask?.cancel()
             dismissDidCopyOverlayTask = Task {
                 try? await Task.sleep(for: .milliseconds(1500))
