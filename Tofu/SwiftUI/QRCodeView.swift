@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 struct QRCodeView: View {
     let account: Account
 
-    @State private var state = QRCodeState.authenticating
+    @State private var state = QRCodeState.concealed
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -16,7 +16,7 @@ struct QRCodeView: View {
             GeometryReader { geometry in
                 ScrollView {
                     QRCodeContentView(state: state, name: account.name, issuer: account.issuer) {
-                        state = .reauthenticating
+                        generateCode()
                     }
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                     .redacted(reason: scenePhase == .active ? [] : .privacy)
@@ -27,19 +27,14 @@ struct QRCodeView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(.doneButtonTitle) {
-                            dismiss()
-                        }
+                        Button(action: { dismiss() }, label: {
+                            Label(.doneButtonTitle, systemImage: "checkmark")
+                        })
                     }
                 }
             }
         }
-        .task(id: state.requiresAuthentication) {
-            guard state.requiresAuthentication else {
-                return
-            }
-            await authenticate()
-        }
+        .task { generateCode() }
         .onChange(of: scenePhase) { phase in
             switch phase {
             case .active:
@@ -59,82 +54,19 @@ struct QRCodeView: View {
         }
     }
 
-    @MainActor
-    private func authenticate() async {
-        do {
-            let authenticated = try await Authentication.authenticate()
-
-            guard !Task.isCancelled, state.requiresAuthentication else {
-                return
-            }
-
-            guard authenticated else {
-                cancelAuthentication()
-                return
-            }
-
-        } catch let error as LAError {
-            guard !Task.isCancelled, state.requiresAuthentication else {
-                return
-            }
-
-            switch error.code {
-            case .userCancel, .systemCancel, .appCancel:
-                cancelAuthentication()
-
-            case .authenticationFailed,
-                 .userFallback,
-                 .passcodeNotSet,
-                 .touchIDNotAvailable,
-                 .touchIDNotEnrolled,
-                 .touchIDLockout,
-                 .invalidContext,
-                 .notInteractive,
-                 .companionNotAvailable:
-                fallthrough
-            @unknown default:
-                state = .failed
-            }
-            return
-        } catch {
-            guard !Task.isCancelled, state.requiresAuthentication else {
-                return
-            }
-
-            state = .failed
-            return
-        }
-
-        guard let qrCode = QRCode(account: account)
-        else {
+    @MainActor private func generateCode() {
+        guard let qrCode = QRCode(account: account) else {
             state = .failed
             return
         }
         state = .revealed(qrCode)
     }
-
-    private func cancelAuthentication() {
-        if case .authenticating = state {
-            dismiss()
-        } else {
-            state = .concealed
-        }
-    }
 }
 
 private enum QRCodeState {
-    case authenticating
     case revealed(QRCode)
     case concealed
-    case reauthenticating
     case failed
-
-    var requiresAuthentication: Bool {
-        switch self {
-        case .authenticating, .reauthenticating: true
-        case .revealed, .concealed, .failed: false
-        }
-    }
 }
 
 private struct QRCode {
@@ -143,7 +75,7 @@ private struct QRCode {
 
     init?(account: Account) {
         guard let url = account.otpAuthURL,
-              let image = QRCodeGenerator.image(for: url),
+              let image = QRCodeScanning.qrCodeImage(for: url),
               let cgImage = CIContext().createCGImage(image, from: image.extent)
         else {
             return nil
@@ -167,12 +99,12 @@ private struct QRCodeContentView: View {
     var body: some View {
         VStack(spacing: 24) {
             VStack {
-                if let issuer = issuer {
+                if let issuer {
                     Text(issuer)
                         .font(.headline)
                 }
 
-                if let name = name {
+                if let name {
                     Text(name)
                         .foregroundStyle(.secondary)
                 }
@@ -184,12 +116,7 @@ private struct QRCodeContentView: View {
                 .frame(maxWidth: 360)
                 .contentShape(RoundedRectangle(cornerRadius: 16))
                 .onTapGesture {
-                    guard case .concealed = state,
-                          !redactionReasons.contains(.privacy)
-                    else {
-                        return
-                    }
-
+                    guard case .concealed = state, !redactionReasons.contains(.privacy) else { return }
                     reveal()
                 }
 
@@ -202,7 +129,7 @@ private struct QRCodeContentView: View {
                             .opacity(copyID == nil ? 1 : 0)
                             .accessibilityHidden(copyID != nil)
 
-                        Label(.copiedButtonTitle, systemImage: "checkmark")
+                        Label(.copiedEventTitle, systemImage: "checkmark")
                             .opacity(copyID == nil ? 0 : 1)
                             .accessibilityHidden(copyID == nil)
                     }
@@ -234,7 +161,6 @@ private struct QRCodeContentView: View {
                     }
                 }
                 .buttonStyle(.borderless)
-                .disabled(state.requiresAuthentication)
             }
 
             Text(.qRCodeWarningMessage)
@@ -257,10 +183,8 @@ private struct QRCodeContentView: View {
 
         copyID = UUID()
 
-        UINotificationFeedbackGenerator()
-            .notificationOccurred(.success)
-
-        UIAccessibility.post(notification: .announcement, argument: String(localized: "CopiedButtonTitle"))
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        UIAccessibility.post(notification: .announcement, argument: Localizable.copiedEventTitle)
     }
 
     @ViewBuilder
@@ -290,7 +214,7 @@ private struct QRCodeContentView: View {
                 .environment(\.colorScheme, .light)
             }
 
-        case .authenticating, .reauthenticating, .concealed, .revealed:
+        case .concealed, .revealed:
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
@@ -302,17 +226,6 @@ private struct QRCodeContentView: View {
                 .accessibilityHidden(true)
         }
     }
-}
-
-#Preview("Authenticating") {
-    QRCodeContentView(
-        state: .authenticating,
-        name: "alice@example.com",
-        issuer: "Example",
-        reveal: {}
-    )
-    .frame(maxHeight: .infinity)
-    .background(Color(uiColor: .systemGroupedBackground))
 }
 
 #Preview("Failed") {

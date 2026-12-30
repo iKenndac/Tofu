@@ -1,5 +1,6 @@
 import Foundation
 import CoreImage
+import CoreImage.CIFilterBuiltins
 import SwiftUI
 import PhotosUI
 
@@ -59,5 +60,12 @@ struct QRCodeScanning {
         }
 
         return account
+    }
+
+    static func qrCodeImage(for url: URL) -> CIImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(url.absoluteString.utf8)
+        filter.correctionLevel = "M"
+        return filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10))
     }
 }

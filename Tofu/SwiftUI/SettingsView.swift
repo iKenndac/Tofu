@@ -30,23 +30,17 @@ struct SettingsView: View {
     }
 
     private func createBackup() {
-        let context = LAContext()
-        var error: NSError? = nil
-
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            showingRequiresAuthDialog = true
-            return
-        }
-
-        let reason = Localizable.createBackupAuthenticationReason
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason, reply: { success, _ in
-            DispatchQueue.main.async {
-                switch success {
-                case true: triggerAction(.createBackup)
-                case false: showingRequiresAuthDialog = true
+        Task {
+            do throws(DeviceAutheticationError) {
+                try await DeviceAuthentication.authenticateOwner(with: Localizable.createBackupAuthenticationReason)
+                triggerAction(.createBackup)
+            } catch {
+                switch error {
+                case .failed, .notAvailable: showingRequiresAuthDialog = true
+                case .cancelled: break
                 }
             }
-        })
+        }
     }
 
     private func openGitHub() {
@@ -93,7 +87,7 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .alert(.authenticationFailedAlertTitle, isPresented: $showingRequiresAuthDialog, actions: {
                 Button(role: .cancel, action: {}, label: { Text(.oKButtonTitle) })
-            }, message: { Text(.authenticationFailedAlertMessage) })
+            }, message: { Text(.authenticationFailedAlertMessageForBackup) })
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .cancel, action: { dismiss() }, label: {

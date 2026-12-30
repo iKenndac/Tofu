@@ -16,6 +16,7 @@ struct AccountEditorView: View {
     @State private var name: String
     @State private var issuer: String
     @State private var showingQRCode = false
+    @State private var showingRequiresAuthDialog = false
 
     @Environment(\.dismiss) private var dismissAction
 
@@ -28,6 +29,20 @@ struct AccountEditorView: View {
         account.name = name.isEmpty ? nil : name
         accountChangedHandler(account)
         dismiss()
+    }
+
+    private func authenticateThenShowQRCode() {
+        Task {
+            do throws(DeviceAutheticationError) {
+                try await DeviceAuthentication.authenticateOwner(with: Localizable.qRCodeAuthenticationReason)
+                showingQRCode = true
+            } catch {
+                switch error {
+                case .failed, .notAvailable: showingRequiresAuthDialog = true
+                case .cancelled: break
+                }
+            }
+        }
     }
 
     var body: some View {
@@ -55,11 +70,9 @@ struct AccountEditorView: View {
                 }
 
                 Section {
-                    Button {
-                        showingQRCode = true
-                    } label: {
+                    Button(action: authenticateThenShowQRCode, label: {
                         Label(.showQRCodeButtonTitle, systemImage: "qrcode")
-                    }
+                    })
                 }
             }
             .navigationTitle(.accountEditorTitle)
@@ -78,6 +91,9 @@ struct AccountEditorView: View {
             }
         }
         .interactiveDismissDisabled()
+        .alert(.authenticationFailedAlertTitle, isPresented: $showingRequiresAuthDialog, actions: {
+            Button(role: .cancel, action: {}, label: { Text(.oKButtonTitle) })
+        }, message: { Text(.authenticationFailedAlertMessageForQRCode) })
         .sheet(isPresented: $showingQRCode) {
             QRCodeView(account: account)
         }
