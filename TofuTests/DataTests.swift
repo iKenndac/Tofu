@@ -173,4 +173,21 @@ class DataTests: XCTestCase {
         XCTAssertEqual(Set(accounts.map({ $0.password.period })), Set([30]))
         XCTAssertEqual(Set(accounts.map({ $0.password.algorithm })), Set([.sha1]))
     }
+
+    func testBase32EncodedString() {
+        let examples: [(decoded: String, encoded: String)] = [
+            ("", ""),
+            ("f", "MY"),
+            ("fo", "MZXQ"),
+            ("foo", "MZXW6"),
+            ("foob", "MZXW6YQ"),
+            ("fooba", "MZXW6YTB"),
+            ("foobar", "MZXW6YTBOI"),
+        ]
+
+        for example in examples {
+            let data = Data(example.decoded.utf8)
+            XCTAssertEqual(data.base32EncodedString(), example.encoded)
+        }
+    }
 }

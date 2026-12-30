@@ -13,6 +13,8 @@ private let byteMappings: [CountableRange<UInt8>] = [
     50 ..< 56, // 2-7
 ]
 
+private let encodingAlphabet = Array(byteMappings.joined())
+
 private func decode(byte encodedByte: UInt8) -> DecodedByte {
     if encodedByte == padding { return .padding }
     var decodedStart: UInt8 = 0
@@ -114,5 +116,29 @@ extension Data {
         return chunk.withUnsafeBytes({ (bytePointer: UnsafeRawBufferPointer) -> T in
             return bytePointer.load(as: T.self)
         })
+    }
+
+    func base32EncodedString() -> String {
+        var encoded = [UInt8]()
+        var buffer: UInt16 = 0
+        var bits = 0
+
+        for byte in self {
+            buffer = (buffer << 8) | UInt16(byte)
+            bits += 8
+
+            while bits >= 5 {
+                bits -= 5
+                let index = Int((buffer >> bits) & 31)
+                encoded.append(encodingAlphabet[index])
+            }
+        }
+
+        if bits > 0 {
+            let index = Int((buffer << (5 - bits) & 31))
+            encoded.append(encodingAlphabet[index])
+        }
+
+        return String(decoding: encoded, as: UTF8.self)
     }
 }

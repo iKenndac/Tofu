@@ -1,3 +1,4 @@
+import CoreImage
 import XCTest
 @testable import Tofu
 
@@ -114,5 +115,65 @@ class AccountTests: XCTestCase {
         account.name =  ""
         account.issuer = ""
         XCTAssertEqual(account.description, "")
+    }
+
+    func testTOTPAuthURL() throws {
+        let account = Account()
+        account.name = "alice@example.com"
+        account.issuer = "Example"
+        account.password.secret = Data("foobar".utf8)
+        account.password.timeBased = true
+        account.password.algorithm = .sha256
+        account.password.digits = 8
+        account.password.period = 60
+
+        let url = try XCTUnwrap(account.otpAuthURL)
+
+        XCTAssertEqual(url.scheme, "otpauth")
+        XCTAssertEqual(url.host, "totp")
+        XCTAssertEqual(url.path, "/Example:alice@example.com")
+
+        let imported = try XCTUnwrap(Account(url: url))
+
+        XCTAssertEqual(imported.name, account.name)
+        XCTAssertEqual(imported.issuer, account.issuer)
+        XCTAssertEqual(imported.password, account.password)
+    }
+
+    func testHOTPAuthURL() throws {
+        let account = Account()
+        account.name = "alice@example.com"
+        account.password.secret = Data("foobar".utf8)
+        account.password.timeBased = false
+        account.password.algorithm = .sha512
+        account.password.counter = 42
+
+        let url = try XCTUnwrap(account.otpAuthURL)
+
+        XCTAssertEqual(url.host, "hotp")
+        XCTAssertEqual(url.path, "/alice@example.com")
+
+        let imported = try XCTUnwrap(Account(url: url))
+
+        XCTAssertEqual(imported.name, account.name)
+        XCTAssertNil(imported.issuer)
+        XCTAssertEqual(imported.password, account.password)
+        XCTAssertEqual(account.password.counter, 42)
+    }
+
+    func testQRCodeGeneration() throws {
+        let account = Account()
+        account.name = "alice.example.com"
+        account.issuer = "Example"
+        account.password.secret = Data("foobar".utf8)
+        account.password.timeBased = true
+
+        let url = try XCTUnwrap(account.otpAuthURL)
+        let image = try XCTUnwrap(QRCodeGenerator.image(for: url))
+        let imported = try QRCodeScanning.parseQRImage(image)
+
+        XCTAssertEqual(imported.name, account.name)
+        XCTAssertEqual(imported.issuer, account.issuer)
+        XCTAssertEqual(imported.password, account.password)
     }
 }

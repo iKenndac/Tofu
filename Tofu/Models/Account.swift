@@ -61,6 +61,38 @@ import Foundation
         if password.secret.count == 0 { return nil }
     }
 
+    var otpAuthURL: URL? {
+        guard !password.secret.isEmpty else {
+            return nil
+        }
+
+        var components = URLComponents()
+        components.scheme = "otpauth"
+        components.host = password.timeBased ? "totp" : "hotp"
+
+        var items = [
+            URLQueryItem(name: "secret", value: password.secret.base32EncodedString()),
+            URLQueryItem(name: "algorithm", value: password.algorithm.name),
+            URLQueryItem(name: "digits", value: String(password.digits))
+        ]
+
+        if let issuer, !issuer.isEmpty {
+            components.path = "/\(issuer):\(name ?? "")"
+            items.append(URLQueryItem(name: "issuer", value: issuer))
+        } else {
+            components.path = "/\(name ?? "")"
+        }
+
+        if password.timeBased {
+            items.append(URLQueryItem(name: "period", value: String(password.period)))
+        } else {
+            items.append(URLQueryItem(name: "counter", value: String(password.counter)))
+        }
+
+        components.queryItems = items
+        return components.url
+    }
+
     required init?(coder: NSCoder) {
         guard let secret = coder.decodeObject(of: NSData.self, forKey: "secret") as? Data else { return nil }
         guard coder.containsValue(forKey: "algorithm") else { return nil }
