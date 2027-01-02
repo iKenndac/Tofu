@@ -120,7 +120,7 @@ struct AccountList: View {
             let accounts = Set(model.accounts.filter({ items.contains($0.uniqueId) }))
             Button(.copyCodeMenuTitle, systemImage: "arrow.up.doc.on.clipboard", action: { copyCodeFromMenu(accounts, playHaptic: false) })
             if accounts.contains(where: { !$0.password.timeBased }) {
-                Button(.nextHOTPMenuTitle, systemImage: "forward.end.circle", action: { incrementHOTPFromMenu(accounts) })
+                Button(.nextHOTPMenuTitle, systemImage: "arrow.forward.circle", action: { incrementHOTPFromMenu(accounts) })
             }
             Divider()
             Button(.moreInfoMenuTitle, systemImage: "info.circle", action: { displayAccountInfoFromMenu(accounts) })

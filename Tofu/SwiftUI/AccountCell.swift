@@ -61,7 +61,8 @@ struct AccountCell: View {
     @State private var currentCode: String
     @State private var currentProgress: Double
     @State private var progressIsCritical: Bool
-    @State private var accountLabel: String
+    @State private var accountIssuer: String?
+    @State private var accountName: String?
 
     init(account: Account, commitAccountChange: @escaping (Account) -> Void) {
         self.account = account
@@ -71,7 +72,8 @@ struct AccountCell: View {
         self.currentCode = account.password.valueForDate(now)
         self.currentProgress = account.password.progressForDate(now)
         self.progressIsCritical = (account.password.timeIntervalRemainingForDate(now) < 5.0)
-        self.accountLabel = account.userFacingIssuerAndNameLabel
+        self.accountIssuer = account.issuer
+        self.accountName = account.name
     }
 
     private func updateCellContent() {
@@ -90,7 +92,7 @@ struct AccountCell: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10.0) {
+        HStack(alignment: .center, spacing: 12.0) {
             if let image = account.issuerImage {
                 Image(uiImage: image)
                     .resizable()
@@ -118,10 +120,26 @@ struct AccountCell: View {
                     .lineLimit(1, reservesSpace: true)
                     .minimumScaleFactor(0.25)
 
-                Text(verbatim: accountLabel)
-                    .font(.subheadline)
-                    .bold()
-                    .lineLimit(1, reservesSpace: true)
+                if accountIssuer != nil || accountName != nil {
+                    VStack(alignment: .leading, spacing: 0.0) {
+                        if let accountIssuer, !accountIssuer.isEmpty {
+                            Text(verbatim: accountIssuer)
+                                .font(.system(size: 13.0, weight: .semibold))
+                                .bold()
+                                .lineLimit(1, reservesSpace: true)
+                        }
+
+                        if let accountName, !accountName.isEmpty {
+                            Text(verbatim: accountName)
+                                .font(.system(size: 13.0))
+                                .lineLimit(1, reservesSpace: true)
+                        }
+                    }
+                    .padding(.leading, 2.0)
+                    // ^ Numbers are big and rounded, and this leading padding gives better visual alignment
+                    // to them for the labels.
+                    .foregroundStyle(.primary.opacity(0.8))
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 4.0)
@@ -130,7 +148,7 @@ struct AccountCell: View {
                 SUICircularProgressView(progress: $currentProgress, isCritical: $progressIsCritical)
                     .frame(width: 28.0, height: 28.0)
             } else {
-                Button(.nextHOTPButtonTitle, systemImage: "forward.end.circle", action: incrementHOTP)
+                Button(.nextHOTPButtonTitle, systemImage: "arrow.forward.circle", action: incrementHOTP)
                     .buttonStyle(.plain)
                     .font(.system(size: 30.0, weight: .light, design: .rounded))
                     .labelStyle(.iconOnly)
@@ -142,8 +160,8 @@ struct AccountCell: View {
             lastUpdatedDate = $0
             updateCellContent()
         })
-        .onReceive(account.$name, perform: { _ in accountLabel = account.userFacingIssuerAndNameLabel })
-        .onReceive(account.$issuer, perform: { _ in accountLabel = account.userFacingIssuerAndNameLabel })
+        .onReceive(account.$name, perform: { accountName = $0 })
+        .onReceive(account.$issuer, perform: { accountIssuer = $0 })
     }
 
 }
