@@ -58,10 +58,10 @@ struct AccountQRCodeView: View {
                 Section {
                     VStack(alignment: .center, spacing: 12.0) {
                         qrCodeFrame
-                            .frame(maxWidth: 360.0)
+                            .frame(maxWidth: 280.0)
                             .onTapGesture { generateCode() }
 
-                        VStack(alignment: .center, spacing: 4.0) {
+                        VStack(alignment: .center, spacing: 2.0) {
                             if let issuer = account.issuer, !issuer.isEmpty {
                                 Text(issuer)
                                     .bold()
@@ -76,6 +76,7 @@ struct AccountQRCodeView: View {
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, 24.0)
                     .padding(.top, 24.0)
                     .padding(.bottom, 12.0)
